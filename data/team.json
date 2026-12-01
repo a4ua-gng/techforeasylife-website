@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-02T09:43:42.536Z",
+  "updatedAt": "2026-12-01T17:18:00.000Z",
   "members": [
     {
       "id": "harsh-das",
@@ -75,6 +75,18 @@
       "active": true
     },
     {
+      "id": "raju",
+      "name": "Raju",
+      "role": "Co-Director of Marketing",
+      "quote": "",
+      "label": "MARKETING & BRAND // 05",
+      "image": "tel-logo.webp",
+      "alt": "TEL logo",
+      "section": "team",
+      "order": 7,
+      "active": true
+    },
+    {
       "id": "new-member-1786110873578",
       "name": "Jidan Hussain",
       "role": "Growth & Outreach Manager",
@@ -83,7 +95,7 @@
       "image": "team-images/new-member-1786110873578.jpg",
       "alt": "Jidan Hussain, Growth and Outreach Manager at TEL",
       "section": "team",
-      "order": 7,
+      "order": 8,
       "active": true
     },
     {
@@ -95,7 +107,7 @@
       "image": "team-images/kalpa-jyoti-baruah.jpg",
       "alt": "Kalpa Jyoti Baruah, Visual Media Lead",
       "section": "team",
-      "order": 8,
+      "order": 9,
       "active": true
     }
   ]
