@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T17:18:00.000Z",
+  "updatedAt": "2026-12-01T18:41:00.000Z",
   "members": [
     {
       "id": "harsh-das",
@@ -76,12 +76,12 @@
     },
     {
       "id": "raju",
-      "name": "Raju",
+      "name": "Rajarshi Das",
       "role": "Co-Director of Marketing",
-      "quote": "",
+      "quote": "I'd love it, if we made it.",
       "label": "MARKETING & BRAND // 05",
-      "image": "tel-logo.webp",
-      "alt": "TEL logo",
+      "image": "team-images/rajarshi-das.webp",
+      "alt": "Rajarshi Das, Co-Director of Marketing at TEL",
       "section": "team",
       "order": 7,
       "active": true
