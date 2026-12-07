@@ -13,7 +13,7 @@
     "endAt": null
   },
   "maintenance": {
-    "enabled": true,
+    "enabled": false,
     "title": "TEL is getting an update.",
     "message": "We’ll be back shortly.",
     "eta": "Back shortly"
