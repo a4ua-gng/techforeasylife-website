@@ -36,6 +36,19 @@
       node.textContent=value||'To be confirmed before publication';
       if(node.matches('a')&&value&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))node.href='mailto:'+value;
     });
+    const phone=(data.phone||'').replace(/[\s().-]/g,'');
+    const hasPhone=/^\+[1-9]\d{7,14}$/.test(phone);
+    document.querySelectorAll('[data-business-direct]').forEach(group=>group.hidden=!hasPhone);
+    document.querySelectorAll('[data-business-phone]').forEach(link=>{
+      if(hasPhone)link.href='tel:'+phone;
+      else link.removeAttribute('href');
+    });
+    document.querySelectorAll('[data-business-whatsapp]').forEach(link=>{
+      if(!hasPhone)return;
+      const url=new URL(link.href);
+      url.pathname='/'+phone.slice(1);
+      link.href=url.href;
+    });
     document.querySelectorAll('[data-temark-routing-note]').forEach(node=>node.hidden=Boolean(config.temark?.emailVerified));
     forms.forEach(form=>{
       const education=form.dataset.enquiryVenture==='education';

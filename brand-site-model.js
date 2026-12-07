@@ -26,16 +26,18 @@ globalThis.TELBrandModel = (() => {
       ctaTitle: 'Become our client today.',
       ctaIntro: 'Tell us about your business, your audience and what you want to achieve. Let’s discuss where TeMark can help.',
       ctaLabel: 'Start a project enquiry',
-      intro: 'The creative and marketing venture of TEL. We learn how your business works, then bring strategy, campaigns, content and design together around it.',
+      intro: 'TeMark is TEL’s creative and marketing venture. We specialise in go-to-market (GTM) strategy, influencer marketing, offline campaigns, social media management and search engine optimisation (SEO).',
       approach: 'Every business has its own customers, location and ambitions. We take time to understand those details, shape a content plan, create the work and keep learning as the business grows.'
     },
-    business: {legalName:'', address:'', registration:'', privacyEmail:'techforeasylife.operations@gmail.com', grievanceName:'', grievanceEmail:'', phone:''},
+    business: {legalName:'', address:'', registration:'', privacyEmail:'techforeasylife.operations@gmail.com', grievanceName:'', grievanceEmail:'', phone:'+91 88221 92827'},
     services: [
-      { id:'strategy', title:'Marketing strategy & campaigns', detail:'Business understanding, marketing direction, campaign planning and coordination across the brand’s communication.' },
-      { id:'social', title:'Social media management', detail:'Content planning, calendars, publishing and a consistent presence across business accounts.' },
+      { id:'strategy', title:'Go-to-market (GTM) strategy', detail:'Define who you’re launching for, sharpen your positioning and message, and plan a rollout across the channels that fit your business.' },
+      { id:'influencer', title:'Influencer marketing', detail:'Find creators who fit your audience, develop clear briefs and coordinate content, publishing and campaign reporting.' },
+      { id:'offline', title:'Offline campaigns', detail:'Plan local events, on-ground activations and print promotions, with messaging and creative tailored to how people meet your brand in person.' },
+      { id:'social', title:'Social media management', detail:'Plan content calendars, manage publishing across your social channels and review performance to guide what comes next.' },
       { id:'content', title:'Reels & content production', detail:'Short-form video, photography, editing and content shaped around the business.' },
       { id:'design', title:'Graphic design & campaigns', detail:'Branded creatives, launch communication, seasonal posts and campaign visuals.' },
-      { id:'web', title:'Websites & digital presence', detail:'Clear websites and digital touchpoints that help people understand a business and make enquiries.' },
+      { id:'web', title:'Websites & SEO', detail:'Build clear websites and improve search visibility through keyword research, on-page SEO and local search optimisation.' },
       { id:'reporting', title:'Performance tracking & reporting', detail:'Following marketing and social performance, reviewing campaign activity and using the findings to shape the next plan.' }
     ],
     clients: [

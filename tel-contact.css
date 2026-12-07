@@ -7,6 +7,40 @@
 .tel-contact-intro nav a{display:flex;align-items:center;gap:25px;padding:13px 17px;border:1px solid #d4bce032;border-radius:8px;color:#e5d6f2;font-size:12px;transition:background .25s,border-color .25s}
 .tel-contact-intro nav a:hover{background:#b59bd31a;border-color:#cfb0ec70}
 .tel-contact-intro nav a span{font-size:17px}
+.tel-contact-direct{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.tel-contact-direct[hidden]{display:none}
+.tel-contact-direct a{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  min-height:56px;
+  padding:8px 13px 8px 8px;
+  border:1px solid #d4bce038;
+  border-radius:12px;
+  background:#15111c;
+  color:#f7eefb;
+  transition:background-color .2s,border-color .2s;
+}
+.tel-contact-direct a.tel-contact-whatsapp{background:#21182c;border-color:#d4bce066}
+.tel-contact-direct a:hover{background:#2c2137;border-color:#d4bce099}
+.tel-contact-direct a:focus-visible{outline:2px solid #dfc7f6;outline-offset:3px}
+.tel-contact-direct-icon{
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:36px;
+  height:36px;
+  border:1px solid #d4bce02e;
+  border-radius:50%;
+  background:#2b2035;
+  color:#eddbfc;
+}
+.tel-contact-whatsapp .tel-contact-direct-icon{background:#3b2b4d}
+.tel-contact-direct-copy{display:grid;gap:2px;line-height:1.25}
+.tel-contact-direct-copy small{font-size:11px;color:#cbbbd6}
+.tel-contact-direct-copy strong{font-size:13px;font-weight:600}
+.tel-contact-direct-arrow{align-self:start;margin-left:6px;font-size:14px;color:#e9d5fa}
+@media(prefers-reduced-motion:reduce){.tel-contact-direct a{transition:none}}
 .tel-contact-ventures{display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:stretch}
 .tel-contact-venture{min-width:0;display:flex;flex-direction:column;border:1px solid #d9c0ef29;border-radius:22px;background:linear-gradient(155deg,#16121bf2,#0d0b10f7);overflow:hidden}
 .tel-contact-art{position:relative;height:245px;flex-shrink:0;isolation:isolate;overflow:hidden;background:#100e16;border-bottom:1px solid #cbb2df24}
