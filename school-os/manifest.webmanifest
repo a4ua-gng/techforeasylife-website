@@ -1,0 +1,10 @@
+{
+  "name": "School OS by TEL Education",
+  "short_name": "School OS",
+  "description": "Daily school operations: timetables, attendance, substitutions, exercise books, exams, approvals and communication.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FBF8F1",
+  "theme_color": "#F5F2FC",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

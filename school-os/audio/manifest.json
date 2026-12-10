@@ -1,0 +1,37 @@
+{
+  "music": {
+    "src": "music/dream-culture.mp3",
+    "volume": 0.3,
+    "title": "Dream Culture",
+    "artist": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300046",
+    "credit": "Music: “Dream Culture” and “Inspired” by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (creativecommons.org/licenses/by/4.0)"
+  },
+  "musicAfter": {
+    "src": "music/inspired.mp3",
+    "volume": 0.32,
+    "title": "Inspired",
+    "artist": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600022",
+    "credit": ""
+  },
+  "voiceover": {
+    "s1": "vo/s1.wav",
+    "s2": "vo/s2.wav",
+    "s3": "vo/s3.wav",
+    "s4": "vo/s4.wav",
+    "s5": "vo/s5.wav",
+    "s6": "vo/s6.wav",
+    "s7": "vo/s7.wav",
+    "s8": "vo/s8.wav",
+    "s9": "vo/s9.wav",
+    "s10": "vo/s10.wav",
+    "s11": "vo/s11.wav",
+    "s12": "vo/s12.wav"
+  },
+  "voiceoverVolume": 1,
+  "voiceoverCredit": "Kokoro-82M, voice “Heart” (open-source, Apache-2.0)",
+  "tutorial": {}
+}
