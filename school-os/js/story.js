@@ -388,6 +388,7 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
         <div class="st-progress" aria-hidden="true">${SCENES.map((x) => `<span class="${x.act}"><i></i></span>`).join('')}</div>
         <button type="button" class="st-btn" data-s="replay" aria-label="Replay from start">${icon('replay', 18)}</button><button type="button" class="st-skip" data-s="skip">Skip intro ${icon('skip', 16)}</button></div>
       ${openingHTML(total)}
+      <div class="st-buffer" aria-hidden="true">${icon('volume', 15)}<span>Loading sound…</span></div>
       <button type="button" class="op-sound" id="op-sound" hidden>${icon('volume', 16)}<span>Tap for sound</span></button>
       <div class="st-end" id="st-end" hidden><button type="button" class="st-begin" data-s="enter">${icon('arrowRight', 22)}<span>Enter School OS</span></button><button type="button" class="st-link" data-s="replay">Watch again</button>${credits.length ? `<small class="st-credits">${credits.map(esc).join(' · ')}</small>` : ''}</div>
     </div>`;
@@ -520,12 +521,16 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       if (waitVO) { if (performance.now() - waitVO < 5000) return; waitVO = 0; }
       if (ST && stLive()) {
         // The soundtrack is the clock. While it buffers (after a seek), hold the picture, at most 4 s.
-        if (stS.readyState < 3 || stS.seeking) { stWait ||= performance.now(); if (performance.now() - stWait < 4000) return; }
-        stWait = 0;
+        if (stS.readyState < 3 || stS.seeking) {
+          stWait ||= performance.now();
+          if (performance.now() - stWait > 600) root.classList.add('buffering');
+          if (performance.now() - stWait < 4000) return;
+        }
+        stWait = 0; root.classList.remove('buffering');
         const g = stS.currentTime, j = sceneAt(g);
         if (j !== idx && g < STM.story.end) show(j, true);
         t = g - TL[idx].start;
-      } else t += 0.1;
+      } else { t += 0.1; root.classList.remove('buffering'); }
       const sc = SCENES[idx];
       for (const [at, name] of sc.sfx || []) if (t >= at && !fired.has(at)) { fired.add(at); if (!muted()) SFX[name]?.(); }
       if (sc.problem && t >= sc.problem[1] && !fired.has('p')) { fired.add('p'); showStamp('bad', sc.problem[0]); if (!muted()) SFX.stamp(); }

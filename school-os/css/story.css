@@ -451,3 +451,7 @@
 .st-btn.st-snd { width: auto; padding: 0 13px 0 10px; border-radius: 19px; display: inline-flex; align-items: center; gap: 6px; font: 650 .82rem/1 system-ui, -apple-system, 'Segoe UI', sans-serif; white-space: nowrap; }
 @media (max-width: 420px) { .st-btn.st-snd { width: 38px; padding: 0; justify-content: center; } .st-btn.st-snd span { display: none; } }
 .rm .op-gate *, .rm .op-gate .st-begin { animation: none; }
+/* Shown only while the soundtrack is still loading (slow connections); the picture waits for it. */
+.st-buffer { position: absolute; left: 50%; top: calc(7vh + 18px); z-index: 12; transform: translate(-50%, -6px); display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff; font: 600 .82rem/1 system-ui, -apple-system, 'Segoe UI', sans-serif; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
+.story.buffering .st-buffer { opacity: 1; transform: translate(-50%, 0); }
+.story.buffering .st-buffer svg { animation: pulseIcon 1.2s ease-in-out infinite; }
