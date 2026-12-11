@@ -29,9 +29,104 @@
     "s9": "vo/s9.wav",
     "s10": "vo/s10.wav",
     "s11": "vo/s11.wav",
-    "s12": "vo/s12.wav"
+    "s12": "vo/s12.wav",
+    "o1": "vo/o1.wav",
+    "o2": "vo/o2.wav",
+    "o3": "vo/o3.wav"
   },
   "voiceoverVolume": 1,
   "voiceoverCredit": "Kokoro-82M, voice “Heart” (open-source, Apache-2.0)",
-  "tutorial": {}
+  "tutorial": {},
+  "soundtrack": {
+    "opening": {
+      "src": "soundtrack/opening.m4a",
+      "length": 35.2,
+      "card": 10,
+      "cues": {
+        "o1": 0.8,
+        "o2": 6.6,
+        "card": 10,
+        "o3": 10.5
+      }
+    },
+    "story": {
+      "src": "soundtrack/story.m4a",
+      "length": 125.15,
+      "end": 119.15,
+      "scenes": [
+        {
+          "id": "s1",
+          "act": "before",
+          "start": 0,
+          "dur": 10.8
+        },
+        {
+          "id": "s2",
+          "act": "before",
+          "start": 10.8,
+          "dur": 9.67
+        },
+        {
+          "id": "s3",
+          "act": "before",
+          "start": 20.47,
+          "dur": 9.95
+        },
+        {
+          "id": "s4",
+          "act": "before",
+          "start": 30.42,
+          "dur": 10.47
+        },
+        {
+          "id": "s5",
+          "act": "before",
+          "start": 40.89,
+          "dur": 9.85
+        },
+        {
+          "id": "s6",
+          "act": "before",
+          "start": 50.74,
+          "dur": 9.5
+        },
+        {
+          "id": "s7",
+          "act": "turn",
+          "start": 60.24,
+          "dur": 7.2
+        },
+        {
+          "id": "s8",
+          "act": "after",
+          "start": 67.44,
+          "dur": 10.5
+        },
+        {
+          "id": "s9",
+          "act": "after",
+          "start": 77.94,
+          "dur": 11.07
+        },
+        {
+          "id": "s10",
+          "act": "after",
+          "start": 89.01,
+          "dur": 9.6
+        },
+        {
+          "id": "s11",
+          "act": "after",
+          "start": 98.61,
+          "dur": 12.02
+        },
+        {
+          "id": "s12",
+          "act": "after",
+          "start": 110.63,
+          "dur": 8.52
+        }
+      ]
+    }
+  }
 }

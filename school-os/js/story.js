@@ -333,6 +333,21 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
     // after that they are only faded, never stopped, so no browser has to allow them again.
     const ctx = audio();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older browsers */ }
+    // ---- soundtrack mode (preferred): music and voice pre-mixed into one file per part
+    // (tools/make-soundtrack.mjs). One <audio> element started by a tap plays in every browser,
+    // iPhones included (even with the silent switch on), and the scenes follow its clock, so the
+    // voice is never cut. Without the files, the older live mix below is used.
+    const STM = man.soundtrack;
+    const canM4a = (() => { try { return !!new Audio().canPlayType('audio/mp4; codecs="mp4a.40.2"'); } catch { return false; } })();
+    const ST = !!(STM?.opening?.src && STM?.story?.src && STM.story.scenes?.length && canM4a);
+    const TL = ST ? STM.story.scenes : null;
+    const stO = ST ? makeAudio(STM.opening.src) : null, stS = ST ? makeAudio(STM.story.src) : null;
+    for (const a of [stO, stS]) if (a) { a.muted = !prefs.audio; a.addEventListener('playing', () => { a._blocked = false; soundCheck(); }); }
+    const stPlay = (a) => { if (!a || a._bad) return; a.muted = !prefs.audio; const p = a.play(); if (p) p.then(() => { a._blocked = false; soundCheck(); }).catch(() => { a._blocked = true; soundCheck(); }); };
+    const stSeek = (a, at) => { if (a && !a._bad && Math.abs((a.currentTime || 0) - at) > 0.25) try { a.currentTime = at; } catch { /* not loaded yet */ } };
+    // The story's audio is "live" when it is really playing; otherwise the scenes run on a timer.
+    const stLive = () => !!(stS && !stS._bad && !stS._blocked && !stS.paused && !stS.ended);
+    const sceneAt = (g) => { let j = 0; while (j < TL.length - 1 && g >= TL[j + 1].start) j++; return j; };
     const route = (a) => {
       a._vol = 0;
       if (!ctx) { a.volume = 0; return; }
@@ -346,14 +361,14 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       if (a) { a.loop = true; a._base = m.volume ?? 0.3; a.preservesPitch = false; a.webkitPreservesPitch = false; route(a); }
       return a;
     };
-    const mA = mkTrack(man.music), mB = mkTrack(man.musicAfter);
+    const mA = ST ? null : mkTrack(man.music), mB = ST ? null : mkTrack(man.musicAfter);
     const tracks = [mA, mB].filter(Boolean);
     const voVol = man.voiceoverVolume ?? 1;
     const voGain = ctx ? ctx.createGain() : null;
     if (voGain) { voGain.gain.value = prefs.audio ? voVol : 0; voGain.connect(ctx.destination); }
     const voBuf = {}, voLoad = {};
     const decode = (ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej));
-    for (const [id, src] of Object.entries(man.voiceover || {})) {
+    for (const [id, src] of Object.entries(ST ? {} : man.voiceover || {})) {
       voLoad[id] = !ctx || !src ? Promise.resolve() : fetch(audioUrl(src)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then(decode).then((b) => { voBuf[id] = b; }).catch(() => {});
     }
     const credits = [...[man.music, man.musicAfter].filter((m) => m && m.credit !== '').map((m) => m.credit || `Music: “${m.title || 'Untitled'}” by ${m.artist || 'unknown'} (${m.license || 'licence not stated'})`), man.voiceoverCredit && `Voice: ${man.voiceoverCredit}`].filter(Boolean);
@@ -457,13 +472,14 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       void stamp.offsetWidth; stamp.classList.add('on');
     };
 
-    const show = (i) => {
+    const show = (i, fromAudio = false) => {
       voStop(); waitVO = 0;
       idx = i; t = 0; fired = new Set();
+      if (ST && !fromAudio) stSeek(stS, TL[i].start);
       const sc = SCENES[i], prev = SCENES[i - 1];
       const el = document.createElement('div');
       el.className = `st-scene ${sc.id} ${sc.act}`;
-      el.innerHTML = `<div class="st-canvas"><div class="st-cam" style="--d:${sc.dur + 2}s">${sc.html()}</div></div><div class="st-vignette"></div>`;
+      el.innerHTML = `<div class="st-canvas"><div class="st-cam" style="--d:${(ST ? TL[i].dur : sc.dur) + 2}s">${sc.html()}</div></div><div class="st-vignette"></div>`;
       frame.appendChild(el);
       counters = [...el.querySelectorAll('[data-cnt]')];
       requestAnimationFrame(() => el.classList.add('in'));
@@ -497,11 +513,19 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
         c.textContent = c.dataset.fmt === 'time' ? fmtTime(v) : String(Math.round(v));
       }
     };
-    const dur = () => { const d = SCENES[idx].dur, v = voDur(); return v ? Math.max(d, v + 0.8) : d; };
+    const dur = () => { if (ST) return TL[idx].dur; const d = SCENES[idx].dur, v = voDur(); return v ? Math.max(d, v + 0.8) : d; };
+    let stWait = 0;
     const tick = () => {
       if (!playing) return;
       if (waitVO) { if (performance.now() - waitVO < 5000) return; waitVO = 0; }
-      t += 0.1;
+      if (ST && stLive()) {
+        // The soundtrack is the clock. While it buffers (after a seek), hold the picture, at most 4 s.
+        if (stS.readyState < 3 || stS.seeking) { stWait ||= performance.now(); if (performance.now() - stWait < 4000) return; }
+        stWait = 0;
+        const g = stS.currentTime, j = sceneAt(g);
+        if (j !== idx && g < STM.story.end) show(j, true);
+        t = g - TL[idx].start;
+      } else t += 0.1;
       const sc = SCENES[idx];
       for (const [at, name] of sc.sfx || []) if (t >= at && !fired.has(at)) { fired.add(at); if (!muted()) SFX[name]?.(); }
       if (sc.problem && t >= sc.problem[1] && !fired.has('p')) { fired.add('p'); showStamp('bad', sc.problem[0]); if (!muted()) SFX.stamp(); }
@@ -517,6 +541,7 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
     // sound to start; if a browser still refuses, the "Tap for sound" button appears.
     const startSound = () => {
       audio();
+      if (ST) { if (TL[idx]) stSeek(stS, TL[idx].start + t); stPlay(stS); }
       for (const a of tracks) if (!a._bad) a.play().then(() => { a._blocked = false; soundCheck(); }).catch(() => { a._blocked = true; soundCheck(); });
       setTimeout(soundCheck, 250);
     };
@@ -528,11 +553,11 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       mix();
       const b = $('[data-s=pause]'); b.innerHTML = icon('pause', 18); b.setAttribute('aria-label', 'Pause');
     };
-    function pause() { playing = false; root.classList.add('paused'); clearInterval(timer); voStop(); for (const a of tracks) a.pause(); const b = $('[data-s=pause]'); b.innerHTML = icon('play', 18); b.setAttribute('aria-label', 'Play'); }
+    function pause() { playing = false; root.classList.add('paused'); clearInterval(timer); voStop(); for (const a of tracks) a.pause(); stS?.pause(); const b = $('[data-s=pause]'); b.innerHTML = icon('play', 18); b.setAttribute('aria-label', 'Play'); }
     const finish = () => {
       pause(); clearInterval(typeT); clearInterval(opFade); openTimers.forEach(clearTimeout); cancelAnimationFrame(raf); removeEventListener('resize', relayout); active = false;
       voStop(); voGain?.disconnect();
-      for (const a of tracks) { a.pause(); a.removeAttribute('src'); a.load(); a._gain?.disconnect(); }
+      for (const a of [...tracks, stO, stS]) if (a) { a.pause(); a.removeAttribute('src'); a.load(); a._gain?.disconnect(); }
       document.removeEventListener('keydown', keys, true); removeEventListener('resize', fit);
       root.classList.add('closing'); document.body.classList.remove('story-open');
       setTimeout(() => root.remove(), 700);
@@ -545,6 +570,8 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       if (!card.hidden) return;
       openTimers.forEach(clearTimeout); cancelAnimationFrame(raf); raf = 0; removeEventListener('resize', relayout);
       splash.classList.add('out'); soundBtn.hidden = true;
+      // Skipping ahead to the card skips the opening's soundtrack to the card's voice line too.
+      if (ST && stO && !stO.paused && stO.currentTime < STM.opening.card - 0.3) stSeek(stO, STM.opening.card);
       card.hidden = false; requestAnimationFrame(() => card.classList.add('in'));
       setTimeout(() => card.querySelector('[data-s=begin]')?.focus(), 80);
     };
@@ -618,22 +645,30 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
     const relayout = () => { if (!flight) layoutRings(geo()); };
     // Browsers keep sound off until the viewer interacts, so offer a one-tap "sound on".
     const soundCheck = () => {
+      const opening = root.classList.contains('opening');
+      if (ST) { soundBtn.hidden = !prefs.audio || !gate.hidden || !(opening ? stO?._blocked : playing && stS?._blocked); return; }
       const blocked = !!(prefs.audio && ctx && (ctx.state !== 'running' || (playing && tracks.some((a) => a._blocked))));
-      soundBtn.hidden = !blocked || !gate.hidden || (root.classList.contains('opening') && !card.hidden);
+      soundBtn.hidden = !blocked || !gate.hidden || (opening && !card.hidden);
     };
     ctx?.addEventListener?.('statechange', soundCheck);
-    soundBtn.addEventListener('click', () => { audio(); if (playing) { startSound(); voPlay(); } setTimeout(soundCheck, 150); });
+    soundBtn.addEventListener('click', () => {
+      audio();
+      if (ST) { if (root.classList.contains('opening')) stPlay(stO); else if (playing) startSound(); }
+      else if (playing) { startSound(); voPlay(); }
+      setTimeout(soundCheck, 150);
+    });
     // The opening has sound from its first frame, and browsers only start sound after a tap, so a
     // first visit begins with one "Start with sound" tap. (A replay, with sound already unlocked,
     // starts straight away.)
     const runOpening = () => {
       root.classList.add('opening');
-      if (ctx && ctx.state !== 'running') { gate.hidden = false; setTimeout(() => gate.querySelector('button')?.focus(), 60); return; }
+      if (ST || (ctx && ctx.state !== 'running')) { gate.hidden = false; setTimeout(() => gate.querySelector('button')?.focus(), 60); return; }
       openingMusic();
       startOpening();
     };
     // Act one's music fades in under the opening and carries on into the story without restarting.
     const openingMusic = () => {
+      if (ST) { stSeek(stO, 0); stPlay(stO); return; }
       if (!mA || mA._bad) return;
       mA._fromOpening = true;
       mA.play().then(() => { mA._blocked = false; }).catch(() => { mA._blocked = true; soundCheck(); });
@@ -646,6 +681,8 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       audio(); if (voGain) voGain.gain.value = voVol;
       for (const a of tracks) if (!a._gain) a.muted = false;
       openingMusic();
+      // Unlock the story's soundtrack in this same tap (iPhones then let it start later).
+      if (stS && !stS._bad) { stS.muted = true; stS.play()?.then(() => { if (!playing) { stS.pause(); stSeek(stS, 0); } stS.muted = !prefs.audio; }).catch(() => { stS.muted = !prefs.audio; }); }
       gate.classList.add('out'); setTimeout(() => { gate.hidden = true; }, 650);
       startOpening();
     };
@@ -657,7 +694,7 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       openTimers = [setTimeout(() => splash.classList.add('out'), T.out * 1000), setTimeout(showCard, T.card * 1000)];
       splash.addEventListener('click', showCard);
     };
-    const begin = () => { audio(); clearInterval(opFade); gate.hidden = true; openTimers.forEach(clearTimeout); open.classList.add('gone'); root.classList.remove('opening'); root.classList.add('running'); show(Math.max(0, SCENES.findIndex((x) => x.id === startAt))); play(); };
+    const begin = () => { audio(); clearInterval(opFade); stO?.pause(); gate.hidden = true; openTimers.forEach(clearTimeout); open.classList.add('gone'); root.classList.remove('opening'); root.classList.add('running'); show(Math.max(0, SCENES.findIndex((x) => x.id === startAt))); play(); };
     const keys = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); return; }
       if (!gate.hidden) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unlockAndOpen(); } return; }
@@ -675,9 +712,9 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       if (s === 'begin') begin();
       else if (s === 'skip' || s === 'enter') finish();
       else if (s === 'pause') { if (!root.classList.contains('running')) return; playing ? pause() : play(); }
-      else if (s === 'replay') { audio(); clearInterval(opFade); gate.hidden = true; open.classList.add('gone'); root.classList.remove('opening', 'ended'); root.classList.add('running'); $('#st-end').hidden = true; clearInterval(timer); playing = false; show(0); play(); }
+      else if (s === 'replay') { audio(); clearInterval(opFade); stO?.pause(); gate.hidden = true; open.classList.add('gone'); root.classList.remove('opening', 'ended'); root.classList.add('running'); $('#st-end').hidden = true; clearInterval(timer); playing = false; show(0); play(); }
       else if (s === 'gate') unlockAndOpen();
-      else if (s === 'mute') { prefs.audio = !prefs.audio; savePrefs(); b.innerHTML = soundLabel(); if (voGain) voGain.gain.value = prefs.audio ? voVol : 0; for (const a of tracks) if (!a._gain) a.muted = !prefs.audio; if (prefs.audio && playing) startSound(); mix(); soundCheck(); }
+      else if (s === 'mute') { prefs.audio = !prefs.audio; savePrefs(); b.innerHTML = soundLabel(); for (const a of [stO, stS]) if (a) a.muted = !prefs.audio; if (voGain) voGain.gain.value = prefs.audio ? voVol : 0; for (const a of tracks) if (!a._gain) a.muted = !prefs.audio; if (prefs.audio && playing) startSound(); mix(); soundCheck(); }
       else if (s === 'cc') { prefs.captions = !prefs.captions; savePrefs(); b.setAttribute('aria-pressed', prefs.captions); applyCC(); }
     });
     if (!first || startAt) begin(); else runOpening();
