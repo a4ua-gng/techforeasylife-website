@@ -1,6 +1,6 @@
 // School OS service worker: keeps the app shell available offline.
 // Data is stored by the app itself (local-first); API calls are never cached here.
-const CACHE = 'schoolos-shell-v8';
+const CACHE = 'schoolos-shell-v9';
 // Paths are relative to this file, so the app also works from a subfolder (e.g. /school-os/).
 const BASE = new URL('./', self.location).pathname;
 const SHELL = [

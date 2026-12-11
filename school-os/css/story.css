@@ -436,3 +436,18 @@
 .st-hud { top: calc(7vh + 16px + env(safe-area-inset-top)); left: max(24px, env(safe-area-inset-left)); }
 .st-tally { top: calc(7vh + 14px + env(safe-area-inset-top)); right: max(24px, env(safe-area-inset-right)); }
 .st-cap { bottom: calc(7vh + 22px + env(safe-area-inset-bottom)); }
+
+/* ---------------------------------------------------------------- "Start with sound" (first visit) */
+.op-gate { position: absolute; inset: 0; z-index: 14; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center; color: #fff; background: radial-gradient(1100px 720px at 50% 42%, #1C1B24, #060608 72%); transition: opacity .6s var(--ease); }
+.op-gate[hidden] { display: none; }
+.op-gate.out { opacity: 0; pointer-events: none; }
+.op-gate .op-mark { width: min(210px, 46vw); height: auto; animation: fadeUp .9s var(--ease) both; }
+.op-gate .op-k { animation: fadeUp .9s .15s var(--ease) both; }
+.op-gate .st-begin { animation: fadeUp .9s .3s var(--ease) both, gatePulse 2.6s 1.4s ease-in-out infinite; }
+.op-gate-note { margin: 0; max-width: 32ch; font-size: .92rem; line-height: 1.5; color: rgba(255, 255, 255, .62); animation: fadeUp .9s .45s var(--ease) both; }
+@keyframes gatePulse { 50% { box-shadow: 0 10px 34px rgba(255, 255, 255, .18), 0 0 0 12px rgba(255, 255, 255, .07); } }
+
+/* Labelled sound switch in the story controls */
+.st-btn.st-snd { width: auto; padding: 0 13px 0 10px; border-radius: 19px; display: inline-flex; align-items: center; gap: 6px; font: 650 .82rem/1 system-ui, -apple-system, 'Segoe UI', sans-serif; white-space: nowrap; }
+@media (max-width: 420px) { .st-btn.st-snd { width: 38px; padding: 0; justify-content: center; } .st-btn.st-snd span { display: none; } }
+.rm .op-gate *, .rm .op-gate .st-begin { animation: none; }

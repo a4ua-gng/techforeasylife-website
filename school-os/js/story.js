@@ -286,10 +286,17 @@ function makeAudio(src, volume = 1) {
 // and both fade out to a card that invites the viewer to see the problem first. Continue starts
 // the story (and the music, which needs a click to play).
 const PUNCHLINE = 'School days that simply work.';
+const soundLabel = () => `${icon(prefs.audio ? 'volume' : 'mute', 18)}<span>${prefs.audio ? 'Sound on' : 'Sound off'}</span>`;
 // The TEL mark without the Education swoosh, traced from the logo's letterforms.
 const TEL_MARK = '<svg class="op-mark" viewBox="270 250 1245 365" aria-hidden="true"><path d="M386 261H1130V525H1502L1402 605H1034V343H580V605H479V343H280Z"/><path d="M616 375H1002L920 455H712V525H1003L925 605H616Z"/></svg>';
 const CRATERS = [[30, 20, 10], [53, 13, 6], [70, 27, 11], [17, 48, 14], [43, 58, 8], [62, 68, 12], [80, 52, 6], [33, 79, 7]];
 const openingHTML = (total) => `<div class="st-open" id="st-open">
+  <div class="op-gate" id="op-gate" hidden>
+    ${TEL_MARK}
+    <small class="op-k">School OS · TEL Education</small>
+    <button type="button" class="st-begin" data-s="gate">${icon('volume', 22)}<span>Start with sound</span></button>
+    <p class="op-gate-note">This presentation has music and a voice-over. Turn your volume up.</p>
+  </div>
   <div class="op-splash" id="op-splash" aria-hidden="true">
     <div class="op-stars"></div>
     <div class="op-world" id="op-world">
@@ -361,7 +368,7 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       <div class="st-stamp" id="st-stamp" aria-live="polite"></div>
       <div class="st-chapter" id="st-chapter" aria-hidden="true"></div>
       <div class="st-cap" id="st-cap" aria-live="polite"></div>
-      <div class="st-controls"><button type="button" class="st-btn" data-s="pause" aria-label="Pause">${icon('pause', 18)}</button><button type="button" class="st-btn" data-s="mute" aria-label="${prefs.audio ? 'Mute' : 'Unmute'}">${icon(prefs.audio ? 'volume' : 'mute', 18)}</button><button type="button" class="st-btn ${prefs.captions ? 'on' : ''}" data-s="cc" aria-label="Captions" aria-pressed="${prefs.captions}">${icon('cc', 18)}</button>
+      <div class="st-controls"><button type="button" class="st-btn" data-s="pause" aria-label="Pause">${icon('pause', 18)}</button><button type="button" class="st-btn st-snd" data-s="mute" title="Sound on or off (M)">${soundLabel()}</button><button type="button" class="st-btn ${prefs.captions ? 'on' : ''}" data-s="cc" aria-label="Captions" aria-pressed="${prefs.captions}">${icon('cc', 18)}</button>
         <span class="st-n" id="st-n"></span>
         <div class="st-progress" aria-hidden="true">${SCENES.map((x) => `<span class="${x.act}"><i></i></span>`).join('')}</div>
         <button type="button" class="st-btn" data-s="replay" aria-label="Replay from start">${icon('replay', 18)}</button><button type="button" class="st-skip" data-s="skip">Skip intro ${icon('skip', 16)}</button></div>
@@ -473,7 +480,7 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       typeCaption(sc.caption);
       bars.forEach((b, k) => { b.classList.toggle('done', k < i); b.classList.toggle('cur', k === i); });
       // Music: act one plays from the top; "musicAfter" starts from the top when it first fades in.
-      if (sc.act === 'before' && prev?.act !== 'before') seek(mA);
+      if (sc.act === 'before' && prev?.act !== 'before') { if (mA?._fromOpening) mA._fromOpening = false; else seek(mA); }
       if (sc.act === 'turn' && mB) mB._fresh = true;
       // Voice: wait for this scene's clip (at most 5 s) so it is never cut short or skipped.
       if (ctx && !voBuf[sc.id] && voLoad[sc.id]) { waitVO = performance.now(); voLoad[sc.id].then(() => { if (idx === i && waitVO) { waitVO = 0; voPlay(); } }); }
@@ -515,14 +522,15 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
     };
     const play = () => {
       if (playing) return;
-      playing = true; root.classList.remove('paused'); timer = setInterval(tick, 100);
+      // One timer only: a second one (from Replay) would run the story at double speed.
+      playing = true; root.classList.remove('paused'); clearInterval(timer); timer = setInterval(tick, 100);
       startSound(); if (!waitVO) voPlay();
       mix();
       const b = $('[data-s=pause]'); b.innerHTML = icon('pause', 18); b.setAttribute('aria-label', 'Pause');
     };
     function pause() { playing = false; root.classList.add('paused'); clearInterval(timer); voStop(); for (const a of tracks) a.pause(); const b = $('[data-s=pause]'); b.innerHTML = icon('play', 18); b.setAttribute('aria-label', 'Play'); }
     const finish = () => {
-      pause(); clearInterval(typeT); openTimers.forEach(clearTimeout); cancelAnimationFrame(raf); removeEventListener('resize', relayout); active = false;
+      pause(); clearInterval(typeT); clearInterval(opFade); openTimers.forEach(clearTimeout); cancelAnimationFrame(raf); removeEventListener('resize', relayout); active = false;
       voStop(); voGain?.disconnect();
       for (const a of tracks) { a.pause(); a.removeAttribute('src'); a.load(); a._gain?.disconnect(); }
       document.removeEventListener('keydown', keys, true); removeEventListener('resize', fit);
@@ -543,7 +551,8 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
     // The opening is one continuous timeline, driven from here so the motion never jumps:
     // a slow orbit, then the system spins up and carries TEL Education round to the top left,
     // where it breaks orbit and curves into the centre of the screen (its speed carries over).
-    const world = $('#op-world'), rings = $('#op-rings'), edu = $('#sat-edu'), tm = $('#sat-tm'), eduLogo = $('.sat-edu-logo'), punch = $('.op-punch'), soundBtn = $('#op-sound');
+    const world = $('#op-world'), rings = $('#op-rings'), edu = $('#sat-edu'), tm = $('#sat-tm'), eduLogo = $('.sat-edu-logo'), punch = $('.op-punch'), soundBtn = $('#op-sound'), gate = $('#op-gate');
+    let opFade = 0;
     const rm = document.documentElement.classList.contains('rm');
     const T = rm ? { spin: 1.2, launch: 1.3, land: 1.35, out: 4.2, card: 4.8 } : { spin: 3.2, launch: 4.6, land: 6.6, out: 9.2, card: 10 };
     const W0 = rm ? 0 : 3.2, W1 = rm ? 0 : 46; // orbit speed in degrees per second: cruising, and at launch
@@ -610,12 +619,37 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
     // Browsers keep sound off until the viewer interacts, so offer a one-tap "sound on".
     const soundCheck = () => {
       const blocked = !!(prefs.audio && ctx && (ctx.state !== 'running' || (playing && tracks.some((a) => a._blocked))));
-      soundBtn.hidden = !blocked || (root.classList.contains('opening') && !card.hidden);
+      soundBtn.hidden = !blocked || !gate.hidden || (root.classList.contains('opening') && !card.hidden);
     };
     ctx?.addEventListener?.('statechange', soundCheck);
     soundBtn.addEventListener('click', () => { audio(); if (playing) { startSound(); voPlay(); } setTimeout(soundCheck, 150); });
+    // The opening has sound from its first frame, and browsers only start sound after a tap, so a
+    // first visit begins with one "Start with sound" tap. (A replay, with sound already unlocked,
+    // starts straight away.)
     const runOpening = () => {
       root.classList.add('opening');
+      if (ctx && ctx.state !== 'running') { gate.hidden = false; setTimeout(() => gate.querySelector('button')?.focus(), 60); return; }
+      openingMusic();
+      startOpening();
+    };
+    // Act one's music fades in under the opening and carries on into the story without restarting.
+    const openingMusic = () => {
+      if (!mA || mA._bad) return;
+      mA._fromOpening = true;
+      mA.play().then(() => { mA._blocked = false; }).catch(() => { mA._blocked = true; soundCheck(); });
+      clearInterval(opFade); opFade = setInterval(() => setVol(mA, toward(mA._vol, muted() ? 0 : mA._base * 0.85, 0.012)), 50);
+    };
+    const unlockAndOpen = () => {
+      if (gate.hidden) return;
+      prefs.audio = true; savePrefs();
+      const mb = $('[data-s=mute]'); if (mb) mb.innerHTML = soundLabel();
+      audio(); if (voGain) voGain.gain.value = voVol;
+      for (const a of tracks) if (!a._gain) a.muted = false;
+      openingMusic();
+      gate.classList.add('out'); setTimeout(() => { gate.hidden = true; }, 650);
+      startOpening();
+    };
+    const startOpening = () => {
       layoutRings(geo()); raf = requestAnimationFrame(opFrame);
       addEventListener('resize', relayout);
       requestAnimationFrame(() => splash.classList.add('go'));
@@ -623,9 +657,10 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       openTimers = [setTimeout(() => splash.classList.add('out'), T.out * 1000), setTimeout(showCard, T.card * 1000)];
       splash.addEventListener('click', showCard);
     };
-    const begin = () => { audio(); openTimers.forEach(clearTimeout); open.classList.add('gone'); root.classList.remove('opening'); root.classList.add('running'); show(Math.max(0, SCENES.findIndex((x) => x.id === startAt))); play(); };
+    const begin = () => { audio(); clearInterval(opFade); gate.hidden = true; openTimers.forEach(clearTimeout); open.classList.add('gone'); root.classList.remove('opening'); root.classList.add('running'); show(Math.max(0, SCENES.findIndex((x) => x.id === startAt))); play(); };
     const keys = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); return; }
+      if (!gate.hidden) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unlockAndOpen(); } return; }
       if (root.classList.contains('opening') && card.hidden && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showCard(); return; }
       if (e.key === ' ' && root.classList.contains('running') && !e.target.closest('button')) { e.preventDefault(); playing ? pause() : play(); }
       else if (e.key === 'ArrowRight' && root.classList.contains('running') && idx < SCENES.length - 1) { e.preventDefault(); show(idx + 1); }
@@ -640,8 +675,9 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       if (s === 'begin') begin();
       else if (s === 'skip' || s === 'enter') finish();
       else if (s === 'pause') { if (!root.classList.contains('running')) return; playing ? pause() : play(); }
-      else if (s === 'replay') { audio(); open.classList.add('gone'); root.classList.remove('opening'); root.classList.add('running'); playing = false; show(0); play(); }
-      else if (s === 'mute') { prefs.audio = !prefs.audio; savePrefs(); b.innerHTML = icon(prefs.audio ? 'volume' : 'mute', 18); b.setAttribute('aria-label', prefs.audio ? 'Mute' : 'Unmute'); if (voGain) voGain.gain.value = prefs.audio ? voVol : 0; for (const a of tracks) if (!a._gain) a.muted = !prefs.audio; if (prefs.audio && playing) startSound(); mix(); soundCheck(); }
+      else if (s === 'replay') { audio(); clearInterval(opFade); gate.hidden = true; open.classList.add('gone'); root.classList.remove('opening', 'ended'); root.classList.add('running'); $('#st-end').hidden = true; clearInterval(timer); playing = false; show(0); play(); }
+      else if (s === 'gate') unlockAndOpen();
+      else if (s === 'mute') { prefs.audio = !prefs.audio; savePrefs(); b.innerHTML = soundLabel(); if (voGain) voGain.gain.value = prefs.audio ? voVol : 0; for (const a of tracks) if (!a._gain) a.muted = !prefs.audio; if (prefs.audio && playing) startSound(); mix(); soundCheck(); }
       else if (s === 'cc') { prefs.captions = !prefs.captions; savePrefs(); b.setAttribute('aria-pressed', prefs.captions); applyCC(); }
     });
     if (!first || startAt) begin(); else runOpening();
