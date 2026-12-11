@@ -167,8 +167,8 @@
     }
 
     wrap.append(panel);
-    const signal = document.querySelector(".telv-principles, .signal-strip");
-    if (signal) signal.insertAdjacentElement("afterend", wrap);
+    const anchor = document.querySelector(".telv-principles, .signal-strip") || document.querySelector(".telh-hero");
+    if (anchor) anchor.insertAdjacentElement("afterend", wrap);
     else document.querySelector("main")?.prepend(wrap);
   }
 

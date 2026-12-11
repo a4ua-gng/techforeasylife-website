@@ -3,13 +3,13 @@
   "updatedAt": "2026-11-02T09:44:35.871Z",
   "publishedAt": "2026-11-02T09:44:35.871Z",
   "announcement": {
-    "enabled": false,
+    "enabled": true,
     "label": "TEL UPDATE",
-    "title": "YOU TEST YOU TEST",
-    "message": "im okay!! check 1234{{}]]",
-    "linkText": "GET HELP",
-    "linkUrl": "techforeasylife.in",
-    "startAt": "2026-08-07T16:17:00.000Z",
+    "title": "TEL is now MSME registered",
+    "message": "TECHFOREASYLIFE (TEL) is registered under Udyam as a micro enterprise.",
+    "linkText": "View registration details",
+    "linkUrl": "business-details.html#contact",
+    "startAt": null,
     "endAt": null
   },
   "maintenance": {
@@ -93,7 +93,7 @@
     "business": {
       "legalName": "",
       "address": "",
-      "registration": "",
+      "registration": "TECHFOREASYLIFE (TEL) · Micro enterprise · UDYAM-AS-03-0106443",
       "privacyEmail": "techforeasylife.operations@gmail.com",
       "grievanceName": "",
       "grievanceEmail": "",

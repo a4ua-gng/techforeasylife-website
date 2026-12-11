@@ -29,7 +29,7 @@ const TELBrandModel = (() => {
       intro: 'TeMark is TEL’s creative and marketing venture. We specialise in go-to-market (GTM) strategy, influencer marketing, offline campaigns, social media management and search engine optimisation (SEO).',
       approach: 'Every business has its own customers, location and ambitions. We take time to understand those details, shape a content plan, create the work and keep learning as the business grows.'
     },
-    business: {legalName:'', address:'', registration:'', privacyEmail:'techforeasylife.operations@gmail.com', grievanceName:'', grievanceEmail:'', phone:'+91 88221 92827'},
+    business: {legalName:'', address:'', registration:'TECHFOREASYLIFE (TEL) · Micro enterprise · UDYAM-AS-03-0106443', privacyEmail:'techforeasylife.operations@gmail.com', grievanceName:'', grievanceEmail:'', phone:'+91 88221 92827'},
     services: [
       { id:'strategy', title:'Go-to-market (GTM) strategy', detail:'Define who you’re launching for, sharpen your positioning and message, and plan a rollout across the channels that fit your business.' },
       { id:'influencer', title:'Influencer marketing', detail:'Find creators who fit your audience, develop clear briefs and coordinate content, publishing and campaign reporting.' },
