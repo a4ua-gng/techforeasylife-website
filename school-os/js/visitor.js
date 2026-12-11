@@ -3,7 +3,8 @@
 // checks they own the address with a 6-digit code, sends one copy per action (never to the
 // fictional people), and stops at a daily limit. The address lives only on the server and
 // in this browser, and "Remove my email" deletes it.
-import { prefs, savePrefs, api, STATIC, me, role, ROLES } from './store.js';
+import { prefs, savePrefs, api, STATIC, REMOTE, V, today, me, role, ROLES } from './store.js';
+import { buildBriefing } from './shared/briefings.js';
 import { esc, icon, toast, modal, btn, fmtRel, statusChip, on } from './ui.js';
 import { mail } from './modules/email.js';
 import { nav } from './registry.js';
@@ -15,6 +16,7 @@ const modeNote = () => {
   if (s.mode === 'live' && s.sandbox) return { tone: 'butter', text: 'This server uses Resend’s test sender, which can only deliver to the Resend account owner. Other addresses will show “failed” until the school verifies its own sending domain.' };
   if (s.mode === 'live') return { tone: 'mint', text: 'Real email. You will get a 6-digit code first, then at most 25 demo emails a day.' };
   if (s.mode === 'blocked') return { tone: 'rose', text: 'Email sending is paused on this server. You can still explore everything.' };
+  if (REMOTE && s.mode !== 'demo') return { tone: 'sky', text: 'Real email. You will get a 6-digit code first. The email server may take up to a minute to wake the first time.' };
   return { tone: 'sky', text: 'This server is in demo email mode: emails are simulated and listed in the Outbox. Nothing leaves the server.' };
 };
 
@@ -57,7 +59,8 @@ export function openGuide() {
 // ------------------------------------------------------------------ the pass screen
 export function visitorPass({ first = true } = {}) {
   return new Promise(async (resolve) => {
-    if (!['live', 'demo', 'blocked'].includes(mail.status?.mode)) { try { await mail.checkStatus(); } catch { /* shown as demo */ } }
+    // Show the screen within a moment even if the email server is still waking up.
+    if (!['live', 'demo', 'blocked'].includes(mail.status?.mode)) { try { await Promise.race([mail.checkStatus(), new Promise((r) => setTimeout(r, 2500))]); } catch { /* shown as demo */ } }
     const wrap = document.createElement('div');
     wrap.className = 'vis-screen' + (first ? ' first' : '');
     wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'vis-h');
@@ -85,7 +88,7 @@ export function visitorPass({ first = true } = {}) {
           <label class="field"><span>School <i>optional</i></span><input name="school" autocomplete="organization" value="${esc(draft.school)}" maxlength="100"></label></div>
           <label class="field"><span>Email address</span><input name="email" type="email" inputmode="email" autocomplete="email" required value="${esc(draft.email)}" placeholder="you@yourschool.edu.in"></label>
           <label class="chk"><input type="checkbox" name="optIn" ${draft.optIn ? 'checked' : ''}> <span>Send me a copy of the emails my actions create (at most 25 a day)</span></label>
-          <label class="chk"><input type="checkbox" name="tomorrow" ${draft.tomorrow ? 'checked' : ''}> <span>Also send me tomorrow’s 7:00 AM morning briefing for the role I play</span></label>
+          ${REMOTE ? '' : `<label class="chk"><input type="checkbox" name="tomorrow" ${draft.tomorrow ? 'checked' : ''}> <span>Also send me tomorrow’s 7:00 AM morning briefing for the role I play</span></label>`}
           <div class="callout callout-${note.tone} tight">${icon('info', 16)}<span>${esc(note.text)}</span></div>
           <p class="vis-err" role="alert" hidden></p>
           <div class="vis-actions"><button type="submit" class="btn btn-primary btn-lg">${icon('arrowRight', 18)}<span>Continue</span></button>
@@ -107,8 +110,8 @@ export function visitorPass({ first = true } = {}) {
         const v = visitor();
         main = `<div class="vis-form vis-done"><span class="vis-badge">${icon('check', 34)}</span><small class="eyebrow">You’re set</small><h1 id="vis-h">${v?.status === 'verified' ? 'Your email is confirmed' : 'Demo emails are simulated here'}</h1>
           <p>${v?.status === 'verified' ? `A welcome email with tips is on its way to <b>${esc(v.email)}</b>. From now on, when you do something that emails people, you get one copy.` : 'This server has no email account connected, so the emails are simulated. You will see each one in Email Workspace › Outbox.'}</p>
-          <ul class="plain vis-next"><li>${icon('userSwap', 16)} ${prefs.role ? 'Switch roles any time from the top bar.' : 'Next, choose a role to play.'}</li><li>${icon('mail', 16)} “Email me this briefing” is on your dashboard.</li><li>${icon('settings', 16)} Change or remove your email in Settings › Email & delivery.</li></ul>
-          <div class="vis-actions"><button type="button" class="btn btn-primary btn-lg" data-vis="done">${icon('arrowRight', 18)}<span>${first ? (prefs.role ? 'Open School OS' : 'Choose a role') : 'Done'}</span></button></div></div>`;
+          <ul class="plain vis-next"><li>${icon('userSwap', 16)} ${!prefs.seenStory ? 'Next: a two-minute story of one school day, then choose a role.' : prefs.role ? 'Switch roles any time from the top bar.' : 'Next, choose a role to play.'}</li><li>${icon('mail', 16)} “Email me this briefing” is on your dashboard.</li><li>${icon('settings', 16)} Change or remove your email in Settings › Email & delivery.</li></ul>
+          <div class="vis-actions"><button type="button" class="btn btn-primary btn-lg" data-vis="done">${icon('arrowRight', 18)}<span>${first ? (!prefs.seenStory ? 'Start the demo' : prefs.role ? 'Open School OS' : 'Choose a role') : 'Done'}</span></button></div></div>`;
       }
       wrap.innerHTML = `<div class="vis-card">${left}<div class="vis-main">${!first ? `<button type="button" class="icon-btn vis-x" data-vis="skip" aria-label="Close">${icon('x')}</button>` : ''}${main}</div></div>`;
       setTimeout(() => wrap.querySelector(step === 'code' ? '.code-in' : step === 'email' ? 'input[name=email]' : '[data-vis=done]')?.focus(), 60);
@@ -133,18 +136,18 @@ export function visitorPass({ first = true } = {}) {
       e.preventDefault(); if (busy) return;
       const f = e.target; err('');
       if (f.dataset.vis === 'start') {
-        Object.assign(draft, { name: f.name.value.trim(), school: f.school.value.trim(), email: f.email.value.trim(), optIn: f.optIn.checked, tomorrow: f.tomorrow.checked });
+        Object.assign(draft, { name: f.name.value.trim(), school: f.school.value.trim(), email: f.email.value.trim(), optIn: f.optIn.checked, tomorrow: !!f.tomorrow?.checked });
         if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(draft.email)) return err('Please enter a valid email address.');
         busy = true; f.querySelector('[type=submit]').disabled = true;
         try {
           if (visitor()?.id) api('api/visitor/forget', {}).catch(() => {});
-          const r = await api('api/visitor/start', { ...draft, ws: prefs.ws, userId: prefs.role ? me()?.id : '', role: prefs.role || '' });
+          const r = await api('api/visitor/start', { ...draft, ws: prefs.ws, userId: prefs.role ? me()?.id : '', role: prefs.role || '' }, { timeout: 75000 });
           pending = r;
           save({ ...r.visitor, token: r.token, id: r.id, masked: r.masked, wantTomorrow: draft.tomorrow });
           step = r.needsCode ? 'code' : 'done';
           render(); if (step === 'code') watchCode();
           if (step === 'done') syncTomorrow();
-        } catch (ex) { err(ex.noServer || ex.offline ? 'The demo server is not reachable, so emails cannot be set up right now. You can skip and still explore everything.' : ex.message); f.querySelector('[type=submit]').disabled = false; }
+        } catch (ex) { err(ex.noServer || ex.offline ? 'The email server is not answering right now, so emails cannot be set up. You can skip and still explore everything.' : ex.message); f.querySelector('[type=submit]').disabled = false; }
         busy = false;
       } else if (f.dataset.vis === 'verify') {
         const code = f.code.value.replace(/\D/g, '');
@@ -179,7 +182,10 @@ export async function emailMyBriefing(kind = role() === 'principal' || role() ==
   const v = visitor();
   if (STATIC || !v) return visitorPass({ first: false });
   try {
-    const r = await api('api/visitor/briefing', { ws: prefs.ws, userId: me()?.id, role: role(), kind });
+    // A server without the school's data (public demo) gets the briefing built here in the browser.
+    const built = REMOTE ? buildBriefing(kind, V, me()?.id, today(), { appUrl: location.href.split('#')[0] }) : null;
+    if (REMOTE && !built) return toast('There is nothing in this briefing for today.', { tone: 'warn' });
+    const r = await api('api/visitor/briefing', { ws: prefs.ws, userId: me()?.id, role: role(), kind, ...(built ? { mail: { ...built, toName: me()?.name || '' } } : {}) }, { timeout: 75000 });
     prefs.visitor = { ...v, ...r.visitor }; savePrefs();
     toast(v.status === 'simulated' ? 'Briefing simulated (demo email mode). See Settings › Email & delivery.' : `${kind === 'principal' ? 'Daily report' : 'Briefing'} for ${me()?.name} is on its way to ${v.email}`);
     nav.refresh();

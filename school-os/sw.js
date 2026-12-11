@@ -1,11 +1,11 @@
 // School OS service worker: keeps the app shell available offline.
 // Data is stored by the app itself (local-first); API calls are never cached here.
-const CACHE = 'schoolos-shell-v7';
+const CACHE = 'schoolos-shell-v8';
 // Paths are relative to this file, so the app also works from a subfolder (e.g. /school-os/).
 const BASE = new URL('./', self.location).pathname;
 const SHELL = [
   './', 'index.html', 'css/app.css', 'css/story.css', 'manifest.webmanifest', 'assets/tel-logo.webp', 'assets/temark-te.png', 'assets/icon.svg',
-  'js/app.js', 'js/store.js', 'js/ui.js', 'js/registry.js', 'js/seed.js', 'js/pdf.js', 'js/charts.js', 'js/story.js', 'js/tutorial.js', 'js/visitor.js',
+  'js/polyfills.js', 'js/app.js', 'js/store.js', 'js/ui.js', 'js/registry.js', 'js/seed.js', 'js/pdf.js', 'js/charts.js', 'js/story.js', 'js/tutorial.js', 'js/visitor.js',
   'js/shared/core.js', 'js/shared/briefings.js', 'js/shared/narration.js',
   'js/modules/registers.js', 'js/modules/ops.js', 'js/modules/attendance.js', 'js/modules/exbooks.js', 'js/modules/academics.js',
   'js/modules/comms.js', 'js/modules/reports.js', 'js/modules/dashboard.js', 'js/modules/settings.js', 'js/modules/email.js',

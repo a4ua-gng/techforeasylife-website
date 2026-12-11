@@ -129,12 +129,27 @@ export function notify(userIds, n) {
 // A static copy (built by tools/build-static.mjs, e.g. for a website preview) has no School OS
 // server: it never calls the API, keeps data in this browser and simulates every email.
 export const STATIC = !!document.querySelector('meta[name="schoolos-static"]');
+// A copy hosted on a website can use a School OS server elsewhere for email only
+// (<meta name="schoolos-api" content="https://…/">). The school's data then stays in each
+// visitor's browser, and each browser gets its own private email log on the server.
+const API_META = document.querySelector('meta[name="schoolos-api"]')?.content || '';
+export const API_BASE = API_META ? API_META.replace(/\/?$/, '/') : '';
+export const REMOTE = !!API_BASE && !STATIC;
+const remoteWs = () => (prefs.remoteWs ||= 'pub-' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36), savePrefs(), prefs.remoteWs);
+// Wake the email server early (a free host sleeps when idle; the intro covers the wait).
+if (REMOTE) setTimeout(() => fetch(API_BASE + 'api/health', { mode: 'cors' }).catch(() => {}), 0);
 export async function api(path, body, opts = {}) {
   if (STATIC) { S.server = 'none'; throw Object.assign(new Error('Online preview: no School OS server'), { noServer: true }); }
+  if (REMOTE) {
+    if (/^api\/(sync|workspace)/.test(path)) { S.server = 'none'; throw Object.assign(new Error('This demo keeps the school in your browser'), { noServer: true }); }
+    path = API_BASE + path.replace(/([?&]ws=)[^&]*/, (_, k) => k + remoteWs());
+    if (body && typeof body === 'object' && 'ws' in body) body = { ...body, ws: remoteWs() };
+  }
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), opts.timeout || 20000);
   try {
     const r = await fetch(path, {
+      mode: REMOTE ? 'cors' : 'same-origin',
       method: body ? 'POST' : 'GET',
       headers: { 'Content-Type': 'application/json', 'x-access-code': prefs.accessCode || '', 'x-role': role(), 'x-user': me()?.id || '', 'x-visitor': prefs.visitor?.id ? `${prefs.visitor.id}.${prefs.visitor.token}` : '' },
       body: body ? JSON.stringify(body) : undefined,
@@ -144,10 +159,10 @@ export async function api(path, body, opts = {}) {
     if (!type.includes('application/json')) throw Object.assign(new Error('No School OS server at this address'), { noServer: true });
     const data = await r.json();
     if (!r.ok) throw Object.assign(new Error(data.error || `HTTP ${r.status}`), { status: r.status, data });
-    S.server = 'online';
+    if (!REMOTE) S.server = 'online';
     return data;
   } catch (e) {
-    if (e.name === 'AbortError' || e instanceof TypeError) { S.server = navigator.onLine ? 'unreachable' : 'offline'; e.offline = true; }
+    if (e.name === 'AbortError' || e instanceof TypeError) { if (!REMOTE) S.server = navigator.onLine ? 'unreachable' : 'offline'; e.offline = true; }
     else if (e.noServer) S.server = 'none';
     throw e;
   } finally { clearTimeout(t); }
@@ -187,7 +202,7 @@ export function syncStatus() {
   const n = S.outbox.length;
   if (S.syncing) return { tone: 'sync', label: 'Syncing…', detail: `${n} change(s) uploading` };
   if (!navigator.onLine || S.server === 'offline') return { tone: 'offline', label: n ? `Offline · ${n} queued` : 'Offline', detail: 'Keep working. Changes are saved on this device and will sync when you reconnect.' };
-  if (S.server === 'none') return { tone: 'local', label: 'Saved on device', detail: STATIC ? 'Online preview: your changes are saved in this browser only.' : 'No School OS server found. Data is stored in this browser only.' };
+  if (S.server === 'none') return { tone: 'local', label: 'Saved on device', detail: STATIC || REMOTE ? 'Your copy of the demo school is saved in this browser only.' : 'No School OS server found. Data is stored in this browser only.' };
   if (S.server === 'locked') return { tone: 'warn', label: 'Access code needed', detail: 'Enter the access code in Settings › Email & delivery.' };
   if (S.server === 'unreachable') return { tone: 'offline', label: `Server unreachable${n ? ` · ${n} queued` : ''}`, detail: S.lastError };
   if (n) return { tone: 'sync', label: `${n} change(s) pending`, detail: 'Waiting to upload.' };

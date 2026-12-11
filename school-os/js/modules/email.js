@@ -27,6 +27,7 @@ export const mail = {
   },
   badge() {
     const s = this.status;
+    if (s.mode === 'live' && s.publicDemo) return { tone: 'mint', label: 'Email: LIVE (copies to you)', detail: 'Real email via Resend. The school’s emails go to fictional people, so you get a copy of each one at the address you confirmed.' };
     if (s.mode === 'live' && s.sandbox) return { tone: 'sky', label: 'Email: LIVE (test sender)', detail: s.reason };
     if (s.mode === 'live') return { tone: 'mint', label: 'Email: LIVE via Resend', detail: `${s.reason} Sender: ${s.from}` };
     if (s.mode === 'blocked') return { tone: 'rose', label: 'Email: PAUSED', detail: s.reason };

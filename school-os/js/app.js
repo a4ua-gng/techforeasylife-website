@@ -1,7 +1,7 @@
 // School OS by TEL Education: application shell.
 // Boot, layout, hash router, delegated events, global search, notifications,
 // role switcher, emergency banner and the hand-off to the story and tutorial.
-import { V, me, role, can, prefs, savePrefs, ws, state, subscribe, openWorkspace, syncStatus, syncNow, put, today, DEMO_USERS, ROLES } from './store.js';
+import { V, me, role, can, prefs, savePrefs, STATIC, ws, state, subscribe, openWorkspace, syncStatus, syncNow, put, today, DEMO_USERS, ROLES } from './store.js';
 import { views, nav, live, vs, resetViewState } from './registry.js';
 import { actions, on, esc, icon, chip, avatar, toast, modal, drawer, closeAllOverlays, fmtRel, debounce, announce, btn, statusChip } from './ui.js';
 import { MODULES, MODULE_MAP, STAFF_ROLES, ROLE_ORDER, subjName, fmtDate, userName, attendanceRec, isSchoolDay, schoolDaysBack, bookStatusLabel } from './shared/core.js';
@@ -198,6 +198,7 @@ function renderMain(keep = false) {
   else { try { html = view.render(params); } catch (e) { console.error(e); html = `<div class="card no-access">${icon('alert', 28)}<h2>This screen hit a problem</h2><p class="muted">${esc(e.message)}</p>${btn('Back to dashboard', 'app.go', { kind: 'primary', attrs: 'data-to="#/dashboard"' })}</div>`; } }
   main.innerHTML = `<div class="view view-${nav.current} ${sameRoute ? '' : 'enter'}">${html}</div>`;
   try { view.mount?.(params); } catch (e) { console.error(e); }
+  if (!sameRoute) countUp(main);
   if (preserve) {
     window.scrollTo(0, scroll);
     for (const [k, t] of inner) { const x = main.querySelector(`[data-keep-scroll="${k}"]`); if (x) x.scrollTop = t; }
@@ -208,6 +209,24 @@ function renderMain(keep = false) {
   }
   lastRoute = routeKey;
   renderChrome();
+}
+// Stat numbers count up when a screen opens, so the figures feel live.
+function countUp(root) {
+  if (document.documentElement.classList.contains('rm')) return;
+  for (const el of root.querySelectorAll('.kpi-v, .hero-stats b')) {
+    const node = [...el.childNodes].find((n) => n.nodeType === 3 && /\d/.test(n.textContent));
+    const m = node && /^(\D*)(\d+(?:\.\d+)?)(.*)$/s.exec(node.textContent);
+    if (!m) continue;
+    const to = parseFloat(m[2]), dec = (m[2].split('.')[1] || '').length, t0 = performance.now(), D = 700;
+    if (to === 0) continue;
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / D), e = 1 - (1 - p) ** 3;
+      node.textContent = m[1] + (to * e).toFixed(dec) + m[3];
+      if (p < 1 && node.isConnected) requestAnimationFrame(step);
+    };
+    node.textContent = m[1] + (0).toFixed(dec) + m[3];
+    requestAnimationFrame(step);
+  }
 }
 nav.refresh = () => renderMain(true);
 window.addEventListener('hashchange', () => { closeNav(); renderMain(false); });
@@ -442,10 +461,10 @@ function mountShell() {
 let storyStart = '';
 function applyPresenterLink() {
   const q = new URLSearchParams(location.search);
-  if (!q.size) return;
+  if (![...q.keys()].length) return; // URLSearchParams.size needs Safari 17
   const as = q.get('as');
   if (as && ROLES[as]) {
-    prefs.seenStory = true; prefs.role = as;
+    prefs.seenStory = true; prefs.role = as; if (!prefs.visitor) prefs.visitorSkipped = true;
     prefs.tutorialDone = { ...(prefs.tutorialDone || {}), [as]: q.get('tour') !== '1' };
   }
   if (q.get('intro') === '1') prefs.seenStory = false;
@@ -466,6 +485,9 @@ async function boot() {
   initTooltips();
   document.getElementById('splash')?.classList.add('out');
   setTimeout(() => document.getElementById('splash')?.remove(), 600);
+  // The demo email pass comes first, so visitors receive the emails from their first action.
+  // (A static preview has no email server: its note comes after the story instead.)
+  if (!STATIC && !storyStart && !prefs.visitor && !prefs.visitorSkipped) await visitorPass({ first: true });
   if (!prefs.seenStory) {
     await playStory({ school: ws().schoolName, first: true, startAt: storyStart });
     prefs.seenStory = true; savePrefs();
