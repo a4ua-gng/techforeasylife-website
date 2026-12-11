@@ -3,6 +3,8 @@
 (() => {
   const CONFIG_URL = "data/site-control.json";
   const PREVIEW_PARAM = "tel-admin-preview";
+  const DISMISSED_ANNOUNCEMENT_KEY = "tel-dismissed-announcement";
+  const STYLE_URL = "site-control-v4.css?v=announcement-2";
   const DEFAULTS = {
     version: 1,
     updatedAt: null,
@@ -134,8 +136,17 @@
     if (document.body.dataset.page !== "home") return;
     if (!announcementIsActive(announcement)) return;
 
+    const announcementVersion = JSON.stringify(announcement);
+    if (!isAdminPreview) {
+      try {
+        if (localStorage.getItem(DISMISSED_ANNOUNCEMENT_KEY) === announcementVersion) return;
+      } catch {
+        // The announcement can still be dismissed for this visit.
+      }
+    }
+
     const wrap = document.createElement("section");
-    wrap.className = "tel-announcement-wrap reveal visible";
+    wrap.className = "tel-announcement-wrap telv-shell";
     wrap.setAttribute("aria-label", "TEL announcement");
 
     const panel = document.createElement("div");
@@ -162,9 +173,35 @@
       const link = document.createElement("a");
       link.className = "tel-announcement-link";
       link.href = announcement.linkUrl;
-      link.textContent = `${announcement.linkText} ↗`;
+      const arrow = document.createElement("span");
+      arrow.textContent = "↗";
+      arrow.setAttribute("aria-hidden", "true");
+      link.append(announcement.linkText, arrow);
       panel.append(link);
     }
+
+    const dismiss = document.createElement("button");
+    dismiss.type = "button";
+    dismiss.className = "tel-announcement-dismiss";
+    dismiss.setAttribute("aria-label", "Dismiss announcement");
+    dismiss.textContent = "×";
+    dismiss.addEventListener("click", () => {
+      if (!isAdminPreview) {
+        try {
+          localStorage.setItem(DISMISSED_ANNOUNCEMENT_KEY, announcementVersion);
+        } catch {
+          // The browser may block storage.
+        }
+      }
+      const moveFocus = dismiss.matches(":focus-visible");
+      const next = wrap.nextElementSibling;
+      wrap.remove();
+      if (moveFocus) {
+        const nextAction = next?.matches("a[href]") ? next : next?.querySelector("a[href]");
+        nextAction?.focus({ preventScroll: true });
+      }
+    });
+    panel.append(dismiss);
 
     wrap.append(panel);
     const anchor = document.querySelector(".telv-principles, .signal-strip") || document.querySelector(".telh-hero");
@@ -302,10 +339,10 @@
   }
 
   function loadStyles() {
-    if (document.querySelector('link[href="site-control-v4.css"]')) return;
+    if (document.querySelector(`link[href="${STYLE_URL}"]`)) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = "site-control-v4.css";
+    link.href = STYLE_URL;
     document.head.append(link);
   }
 
