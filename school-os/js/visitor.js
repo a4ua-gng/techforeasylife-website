@@ -92,8 +92,8 @@ export function visitorPass({ first = true } = {}) {
           <small class="muted vis-privacy">${icon('shield', 14)} To see real emails arrive in your inbox, ask TEL Education for a live demo.</small></div>`;
       } else if (step === 'email') {
         main = `<form class="vis-form" data-vis="start" novalidate>
-          <small class="eyebrow">Your demo pass</small><h1 id="vis-h">Try School OS with your own email</h1>
-          <p class="muted">Get the briefings, alerts and approvals this demo creates, in your inbox. Or skip and just explore.</p>
+          <small class="eyebrow">Interactive demo</small><h1 id="vis-h">See how School OS runs a school day</h1>
+          <p class="muted">Try covering a teacher’s absence, taking attendance or approving leave in a sample school. Add your email to see the briefings and alerts those actions create.</p>
           <div class="row2"><label class="field"><span>Your name <i>optional</i></span><input name="name" autocomplete="name" value="${esc(draft.name)}" maxlength="60"></label>
           <label class="field"><span>School <i>optional</i></span><input name="school" autocomplete="organization" value="${esc(draft.school)}" maxlength="100"></label></div>
           <label class="field"><span>Email address</span><input name="email" type="email" inputmode="email" autocomplete="email" required value="${esc(draft.email)}" placeholder="you@yourschool.edu.in"></label>
@@ -101,8 +101,8 @@ export function visitorPass({ first = true } = {}) {
           ${REMOTE ? '' : `<label class="chk"><input type="checkbox" name="tomorrow" ${draft.tomorrow ? 'checked' : ''}> <span>Also send me tomorrow’s 7:00 AM morning briefing for the role I play</span></label>`}
           <div class="callout callout-${note.tone} tight">${icon('info', 16)}<span>${esc(note.text)}</span></div>
           <p class="vis-err" role="alert" hidden></p>
-          <div class="vis-actions"><button type="submit" class="btn btn-primary btn-lg">${icon('arrowRight', 18)}<span>Continue</span></button>
-            <button type="button" class="btn btn-ghost" data-vis="skip">${first ? 'Skip, explore without email' : 'Cancel'}</button></div>
+          <div class="vis-actions"><button type="submit" class="btn btn-primary btn-lg">${icon('arrowRight', 18)}<span>${first ? 'Continue with email' : 'Continue'}</span></button>
+            <button type="button" class="btn" data-vis="skip">${first ? 'Explore without email' : 'Cancel'}</button></div>
           <small class="muted vis-privacy">${icon('shield', 14)} Your address is used only for these demo emails. It is stored on this demo server and in this browser, and “Remove my email” in Settings deletes it.</small>
         </form>`;
       } else if (step === 'code') {

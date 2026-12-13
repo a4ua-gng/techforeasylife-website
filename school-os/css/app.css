@@ -922,3 +922,26 @@ html { overflow-x: hidden; } /* on html only: hidden on body would break the sti
 }
 
 .guide-list .guide-workflow { display: block; }
+
+.tour-box { width: min(400px, calc(100vw - 24px)); overflow-y: auto; overscroll-behavior: contain; }
+.tour.done .tour-box { overflow-y: auto; }
+.tour .tb-body { gap: 10px; }
+.tour .tb-av { width: 36px; height: 36px; }
+.tour .tb-text { min-height: 0; }
+.tour .tb-actions { flex-wrap: wrap; }
+.tour .tb-actions button { min-height: 38px; }
+.tour .tb-ic { width: 38px; }
+@media (max-width: 430px), (max-height: 560px) {
+  .tour .tb-av { display: none; }
+  .tour .tb-actions { gap: 6px; }
+  .tour .tb-ghost, .tour .tb-next { padding-inline: 10px; }
+}
+
+.vis-side {
+  background: radial-gradient(ellipse at 12% 5%, #302448, transparent 63%), #151021;
+}
+.vis-main { align-self: center; }
+.tour-box { border: 1px solid var(--acc-300); border-top: 3px solid var(--acc-500); }
+.tour .tb-title { font-size: 1.18rem; }
+.tour .tb-text { line-height: 1.5; }
+.tour .tb-mission { padding: 0; background: transparent; letter-spacing: .025em; }

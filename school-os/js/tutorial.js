@@ -78,23 +78,17 @@ function el() {
   root.innerHTML = `<div class="tour-shade s-t"></div><div class="tour-shade s-b"></div><div class="tour-shade s-l"></div><div class="tour-shade s-r"></div>
     <div class="tour-ring" aria-hidden="true"></div><div class="tour-pointer" aria-hidden="true">${pointerSVG}</div>
     <section class="tour-box" role="dialog" aria-live="polite" aria-label="Guided tutorial">
-      <div class="tb-top"><span class="tb-mission"></span><div class="tb-xp" aria-hidden="true"><i></i></div><span class="tb-xpn"></span></div>
-      <div class="tb-body"><div class="tb-av">${guideSVG}</div><div class="tb-txt"><small class="tb-name">${GUIDE} · your guide</small><h3 class="tb-title"></h3><p class="tb-text"></p><p class="tb-hint"></p></div></div>
+      <div class="tb-top"><span class="tb-mission"></span><div class="tb-xp" aria-hidden="true"><i></i></div></div>
+      <div class="tb-body"><div class="tb-av">${guideSVG}</div><div class="tb-txt"><h3 class="tb-title"></h3><p class="tb-text"></p><p class="tb-hint"></p></div></div>
       <div class="tb-actions"><button type="button" class="tb-link" data-t="skip">Skip tutorial</button><button type="button" class="tb-ic" data-t="mute" aria-label="Sound">${icon(prefs.audio ? 'volume' : 'mute', 16)}</button><span class="grow"></span><button type="button" class="tb-ghost" data-t="back">Back</button><button type="button" class="tb-next" data-t="next">Next</button></div>
-    </section><div class="tour-xpfx" aria-hidden="true"></div>`;
+    </section>`;
   return root;
-}
-function typewrite(node, text) {
-  clearInterval(T.typeTimer);
-  if (document.documentElement.classList.contains('rm')) { node.textContent = text; return; }
-  let i = 0; node.textContent = '';
-  T.typeTimer = setInterval(() => { i += 2; node.textContent = text.slice(0, i); if (i >= text.length) clearInterval(T.typeTimer); }, 16);
 }
 function visible(x) { if (!x) return false; const r = x.getBoundingClientRect(); return r.width > 2 && r.height > 2 && r.bottom > 0 && r.right > 0 && r.left < innerWidth && getComputedStyle(x).visibility !== 'hidden'; }
 function findTarget(step) { if (!step.target) return null; const list = [...document.querySelectorAll(step.target)]; return list.find(visible) || null; }
 
 function layout() {
-  if (!T) return;
+  if (!T?.step || T.completed) return;
   const { root, step } = T;
   const free = !!step.free || T.freed;
   const target = free ? null : findTarget(step);
@@ -103,7 +97,8 @@ function layout() {
   const ring = root.querySelector('.tour-ring'), ptr = root.querySelector('.tour-pointer'), box = root.querySelector('.tour-box');
   root.classList.toggle('free', free);
   root.classList.toggle('no-target', !target);
-  const W = innerWidth, H = innerHeight;
+  const W = innerWidth, H = innerHeight, margin = 12, gap = 14;
+  box.style.maxHeight = `${H - margin * 2}px`;
   if (!target) {
     Object.assign(st.style, { top: '0', left: '0', right: '0', bottom: free ? 'auto' : '0', width: 'auto', height: free ? '0' : 'auto' });
     [sb, sl, sr].forEach((s) => Object.assign(s.style, { width: '0', height: '0', right: 'auto', bottom: 'auto' }));
@@ -121,115 +116,132 @@ function layout() {
   Object.assign(sr.style, { top: y0 + 'px', left: x1 + 'px', right: '0', bottom: 'auto', width: 'auto', height: (y1 - y0) + 'px' });
   Object.assign(ring.style, { opacity: '1', left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
   ring.classList.toggle('soft', !!step.soft);
-  // pointer: beside the target, tapping toward it
-  const big = (x1 - x0) > W * 0.6 || (y1 - y0) > H * 0.6;
-  ptr.style.opacity = step.click || !big ? '1' : '0';
-  const below = y1 + 70 < H;
-  ptr.style.left = `${Math.min(W - 60, Math.max(4, (x0 + x1) / 2 - 12))}px`;
-  ptr.style.top = below ? `${y1 - 6}px` : `${y0 - 58}px`;
-  ptr.classList.toggle('up', !below);
-  // dialogue box: below, above, or beside the target, never covering it
-  const bw = box.offsetWidth, bh = box.offsetHeight, m = 16;
-  let bx = Math.min(W - bw - m, Math.max(m, (x0 + x1) / 2 - bw / 2)), by;
-  if (y1 + 64 + bh < H) by = y1 + 64;
-  else if (y0 - 64 - bh > 0) by = y0 - 64 - bh;
-  else if (x1 + bw + m < W) { bx = x1 + m + 10; by = Math.max(m, Math.min(H - bh - m, y0)); }
-  else if (x0 - bw - m > 0) { bx = x0 - bw - m - 10; by = Math.max(m, Math.min(H - bh - m, y0)); }
-  else by = H - bh - m;
-  box.style.left = bx + 'px'; box.style.top = by + 'px';
+  const bw = box.offsetWidth, bh = box.offsetHeight;
+  const clamp = (value, max) => Math.max(margin, Math.min(max, value));
+  const centeredX = clamp((x0 + x1 - bw) / 2, W - bw - margin);
+  const centeredY = clamp((y0 + y1 - bh) / 2, H - bh - margin);
+  const belowSpace = H - y1 - gap - margin;
+  const aboveSpace = y0 - gap - margin;
+  let bx = centeredX;
+  let by = y1 + gap;
+  if (belowSpace >= bh) {
+    by = y1 + gap;
+  } else if (aboveSpace >= bh) {
+    by = y0 - gap - bh;
+  } else if (x1 + gap + bw + margin <= W) {
+    bx = x1 + gap;
+    by = centeredY;
+  } else if (x0 - gap - bw >= margin) {
+    bx = x0 - gap - bw;
+    by = centeredY;
+  } else {
+    const dockBelow = belowSpace >= aboveSpace;
+    const available = Math.max(96, belowSpace, aboveSpace);
+    box.style.maxHeight = `${Math.min(H - margin * 2, available)}px`;
+    by = dockBelow ? H - margin - box.offsetHeight : margin;
+  }
+  box.style.left = `${bx}px`;
+  box.style.top = `${by}px`;
+  // The highlight carries the interaction on compact screens.
+  const pointerAbove = by >= y1 && y0 > 52;
+  ptr.style.opacity = step.click && pointerAbove ? '1' : '0';
+  ptr.style.left = `${Math.max(0, Math.min(W - 46, (x0 + x1) / 2 - 23))}px`;
+  ptr.style.top = `${y0 - 48}px`;
+  ptr.classList.add('up');
 }
 
-function xpGain(n) {
-  if (!n) return;
-  T.xp += n;
-  const fx = T.root.querySelector('.tour-xpfx');
-  const box = T.root.querySelector('.tour-box').getBoundingClientRect();
-  const s = document.createElement('span'); s.textContent = `+${n} XP`; s.style.left = `${box.right - 90}px`; s.style.top = `${box.top - 8}px`;
-  fx.appendChild(s); setTimeout(() => s.remove(), 1400);
-  updateTop();
-}
 function updateTop() {
-  const total = T.steps.reduce((a, s) => a + (s.xp || 0), 0) || 1;
-  T.root.querySelector('.tb-xp i').style.width = `${Math.min(100, (T.xp / total) * 100)}%`;
-  T.root.querySelector('.tb-xpn').textContent = `${T.xp} XP`;
   const real = T.steps.filter((s) => !s.free);
-  const pos = real.indexOf(T.step) + 1;
-  T.root.querySelector('.tb-mission').textContent = T.step.free ? 'IN PROGRESS' : `STEP ${Math.max(1, pos)} / ${real.length}`;
+  const pos = T.steps.slice(0, T.i + 1).filter((s) => !s.free).length;
+  T.root.querySelector('.tb-xp i').style.width = `${(pos / (real.length || 1)) * 100}%`;
+  T.root.querySelector('.tb-mission').textContent = `Step ${Math.max(1, pos)} of ${real.length}`;
 }
 
 async function go(i, dir = 1) {
   if (!T) return;
   if (i >= T.steps.length) return complete();
   if (i < 0) i = 0;
+  const tour = T;
+  const revision = tour.revision = (tour.revision || 0) + 1;
+  const current = () => T === tour && tour.revision === revision;
+  tour.advancing = false;
+  tour.voAudio?.pause();
   T.i = i; T.step = T.steps[i]; T.freed = false;
   const step = T.step;
   if (step.skipIfDone && T.done.has(step.skipIfDone)) return go(i + dir, dir);
-  if (step.route && !location.hash.startsWith(step.route)) { nav.go(step.route); await new Promise((r) => setTimeout(r, 380)); }
-  if (!T) return;
+  if (step.route && location.hash !== step.route && !location.hash.startsWith(`${step.route}/`)) { nav.go(step.route); await new Promise((r) => setTimeout(r, 380)); }
+  if (!current()) return;
   let target = findTarget(step);
   if (step.target && !target && !step.free) {
-    for (let k = 0, n = step.optional ? 4 : 12; k < n && !target && T; k++) { await new Promise((r) => setTimeout(r, 150)); target = findTarget(step); }
-    if (!T) return;
+    for (let k = 0, n = step.optional ? 4 : 12; k < n && !target && current(); k++) { await new Promise((r) => setTimeout(r, 150)); target = findTarget(step); }
+    if (!current()) return;
     if (!target && step.optional) return go(i + dir, dir); // already done (e.g. checked in) or not applicable
   }
   if (target && !step.free) { target.scrollIntoView({ block: 'center', behavior: document.documentElement.classList.contains('rm') ? 'auto' : 'smooth' }); await new Promise((r) => setTimeout(r, 260)); }
-  if (!T) return;
+  if (!current()) return;
   const { root } = T;
   root.querySelector('.tb-title').textContent = step.title;
-  typewrite(root.querySelector('.tb-text'), step.text);
+  root.querySelector('.tb-text').textContent = step.text;
   const waiting = step.click || step.wait;
   const hint = root.querySelector('.tb-hint');
   hint.innerHTML = step.click && target ? `${icon('zap', 14)} Tap the glowing ${target.tagName === 'BUTTON' ? 'button' : 'area'} to continue` : step.wait && !step.click ? `${icon('clock', 14)} Waiting for you to finish…` : !target && step.target ? `${icon('info', 14)} This part is not on screen right now. Press Next to continue.` : '';
-  const next = root.querySelector('[data-t=next]');
-  next.hidden = !!(waiting && target) || (!!step.wait && step.free);
-  next.textContent = step.next || (i === T.steps.length - 1 ? 'Finish' : 'Next');
+  const next = root.querySelector('.tb-next');
+  next.dataset.t = waiting && (target || step.free) ? 'skipStep' : 'next';
+  next.textContent = next.dataset.t === 'skipStep' ? 'Skip step' : step.next || (i === T.steps.length - 1 ? 'Finish' : 'Next');
   root.querySelector('[data-t=back]').hidden = i === 0;
   root.classList.remove('shake');
   updateTop();
   layout();
   sound('pop');
   root.querySelector('.tour-box').classList.remove('enter'); void root.offsetWidth; root.querySelector('.tour-box').classList.add('enter');
-  if (!waiting || !target) setTimeout(() => !root.querySelector('[data-t=next]').hidden && root.querySelector('[data-t=next]').focus({ preventScroll: true }), 120);
-  else setTimeout(() => target.focus?.({ preventScroll: true }), 150);
-  playVO();
+  setTimeout(() => {
+    if (!current()) return;
+    const focus = waiting && target?.matches('button, a[href], input, select, textarea, [tabindex]') ? target : next;
+    focus.focus({ preventScroll: true });
+  }, 120);
+  playVO(tour, revision);
 }
-async function playVO() {
+async function playVO(tour, revision) {
   // Optional recorded narration for tutorial steps: /audio/manifest.json → "tutorial": { "teacher-2": "vo/teacher-2.mp3" }
   try {
-    T.voAudio?.pause();
     if (!prefs.audio) return;
-    T.manifest ||= await fetch('audio/manifest.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-    const src = T?.manifest?.tutorial?.[`${T.role}-${T.i}`];
+    tour.manifest ||= fetch('audio/manifest.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    const manifest = await tour.manifest;
+    if (T !== tour || tour.revision !== revision || !prefs.audio) return;
+    const src = manifest.tutorial?.[`${tour.role}-${tour.i}`];
     if (!src) return;
     T.voAudio = new Audio('audio/' + src); T.voAudio.play().catch(() => {});
   } catch { /* narration is optional */ }
 }
 function stepDone() {
-  if (!T) return;
+  if (!T || T.advancing || T.completed) return;
+  const tour = T;
+  const revision = tour.revision;
+  tour.advancing = true;
   const s = T.step;
-  xpGain(s.xp || 0);
   sound(s.click || s.wait ? 'success' : 'tick');
-  const i = T.i;
-  setTimeout(() => { if (T && T.i === i) go(i + 1); }, s.click || s.wait ? 650 : 120);
+  setTimeout(() => { if (T === tour && tour.revision === revision) go(tour.i + 1); }, s.click || s.wait ? 650 : 120);
 }
 function complete() {
   if (!T) return;
-  const r = T.role, xp = T.xp;
+  T.completed = true;
+  T.revision++;
+  T.voAudio?.pause();
+  const r = T.role;
   prefs.tutorialDone = { ...(prefs.tutorialDone || {}), [r]: true }; savePrefs();
-  const rank = xp >= 300 ? 'School OS Champion' : xp >= 150 ? 'Staffroom Pro' : 'Rising Star';
   const root = T.root;
   root.classList.add('done', 'no-target');
   ['.s-t', '.s-b', '.s-l', '.s-r'].forEach((s, k) => Object.assign(root.querySelector(s).style, k ? { width: 0, height: 0, right: 'auto', bottom: 'auto' } : { top: 0, left: 0, right: 0, bottom: 0, width: 'auto', height: 'auto' }));
   root.querySelector('.tour-ring').style.opacity = '0'; root.querySelector('.tour-pointer').style.opacity = '0';
   const box = root.querySelector('.tour-box');
-  box.innerHTML = `<div class="mc"><div class="mc-badge">${icon('award', 40)}</div><small class="mc-k">MISSION COMPLETE</small><h3>${esc(ROLES[r].label)} training finished</h3><p class="mc-xp"><b>${xp} XP</b> · Rank: ${esc(rank)}</p><p class="muted">You can replay this tutorial any time from Help, or try another role.</p><div class="tb-actions"><button type="button" class="tb-ghost" data-t="other">Try another role</button><span class="grow"></span><button type="button" class="tb-next" data-t="close">Explore on my own</button></div></div>${Array.from({ length: 28 }, (_, k) => `<i class="confetti c${k % 6}" style="--x:${(k * 37) % 100}%;--d:${(k % 7) * 90}ms"></i>`).join('')}`;
+  box.innerHTML = `<div class="mc"><div class="mc-badge">${icon('award', 40)}</div><small class="mc-k">MISSION COMPLETE</small><h3>${esc(ROLES[r].label)} training finished</h3><p class="muted">You can replay this tutorial any time from Help, or try another role.</p><div class="tb-actions"><button type="button" class="tb-ghost" data-t="other">Try another role</button><span class="grow"></span><button type="button" class="tb-next" data-t="close">Explore on my own</button></div></div>${Array.from({ length: 28 }, (_, k) => `<i class="confetti c${k % 6}" style="--x:${(k * 37) % 100}%;--d:${(k % 7) * 90}ms"></i>`).join('')}`;
   box.style.left = `${Math.max(12, (innerWidth - box.offsetWidth) / 2)}px`; box.style.top = `${Math.max(12, (innerHeight - box.offsetHeight) / 2)}px`;
   sound('success'); setTimeout(() => sound('sparkle'), 380);
   box.querySelector('[data-t=close]').focus();
 }
 function end(skipped) {
   if (!T) return;
-  clearInterval(T.poll); clearInterval(T.typeTimer); T.voAudio?.pause();
+  clearInterval(T.poll); T.voAudio?.pause();
   document.removeEventListener('click', onClick, true);
   document.removeEventListener('tour:done', onDone);
   document.removeEventListener('keydown', onKey, true);
@@ -246,6 +258,7 @@ function onClick(e) {
     e.preventDefault(); e.stopPropagation();
     const a = ctl.dataset.t;
     if (a === 'next') stepDone();
+    else if (a === 'skipStep') go(T.i + 1);
     else if (a === 'back') go(T.i - 1, -1);
     else if (a === 'skip') end(true);
     else if (a === 'close') end(false);
@@ -254,15 +267,17 @@ function onClick(e) {
     return;
   }
   if (e.target.closest('.tour-shade')) { e.preventDefault(); e.stopPropagation(); const b = T.root.querySelector('.tour-box'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
+  if (T.completed) return;
   const s = T.step;
   if (s.click && T.targetEl && T.targetEl.contains(e.target)) {
     if (s.wait) { T.root.querySelector('.tb-hint').innerHTML = `${icon('clock', 14)} Nice. Finishing up…`; T.freed = true; layout(); return; }
     if (s.then) T.awaiting = s.then;
-    setTimeout(stepDone, 60);
+    const tour = T, revision = tour.revision;
+    setTimeout(() => { if (T === tour && tour.revision === revision) stepDone(); }, 60);
   }
 }
 function onDone(e) {
-  if (!T) return;
+  if (!T || T.completed) return;
   T.done.add(e.detail);
   if (T.step.wait === e.detail) stepDone();
 }
@@ -280,7 +295,7 @@ export function startTour({ role: r = role(), force = false } = {}) {
   const root = el();
   document.body.appendChild(root);
   document.body.classList.add('touring');
-  T = { root, role: r, steps: MISSIONS[r](), i: 0, step: null, xp: 0, done: new Set(), targetEl: null };
+  T = { root, role: r, steps: MISSIONS[r](), i: 0, step: null, done: new Set(), targetEl: null };
   T.poll = setInterval(layout, 250); // targets are re-rendered by live data; keep the spotlight on them
   addEventListener('resize', layout); addEventListener('scroll', layout, true);
   document.addEventListener('click', onClick, true);
