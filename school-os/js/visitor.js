@@ -24,7 +24,7 @@ const modeNote = () => {
 export const GUIDE = [
   ['sparkle', 'A fictional school, safe to try', 'Greenfield Valley Public School is made up: 250 students, 30 staff, a full timetable. Change anything. Principals can reset it from Settings.'],
   ['userSwap', 'Play any role', 'Principal, Vice Principal, Coordinator, Teacher, Office staff or Student leader. Each sees their own dashboard and only what that role may do. Switch any time from the top bar.'],
-  ['zap', 'Guided missions', 'Each role starts with a short tutorial that highlights exactly where to click. Replay it from Help.'],
+  ['zap', 'Guided missions', 'Open Guided tutorial from the menu for a walkthrough of your role. You can also launch it from Help.'],
   STATIC
     ? ['mail', 'Emails, simulated', 'When your actions would email people (approve leave, move a room, post an announcement), School OS writes the email and lists it in Email Workspace › Outbox. This online preview sends nothing.']
     : ['mail', 'Real emails, to you', 'Give your email and confirm it with a code. When your actions would email people (approve leave, move a room, post an announcement), you get one copy that shows who would have received it.'],
@@ -33,11 +33,20 @@ export const GUIDE = [
 ];
 const guideHTML = (compact = false) => `<ul class="guide-list ${compact ? 'compact' : ''}">${GUIDE.map(([ic, h, p]) => `<li><span class="g-ic">${icon(ic, 20)}</span><div><b>${esc(h)}</b><span>${esc(p)}</span></div></li>`).join('')}</ul>`;
 
+const featureGuide = () => `<h4>Try a workflow</h4><ul class="guide-list">
+  <li class="guide-workflow"><div><b>Plan the day</b><span>As a Teacher, open My Day to check your periods and rooms. As Vice Principal, open Daily Operations → Substitutions and try Auto-allocate for an uncovered period.</span></div></li>
+  <li><div><b>Record attendance and track books</b><span>As a Teacher, open Daily Operations → Attendance, choose a class and mark a student absent or late. Open Academics → Exercise Books to check who submitted their notebook.</span></div></li>
+  <li><div><b>Organise exams</b><span>As Coordinator, open Academics → Exam Schedule to review the exam series, then open Invigilation and use Auto-assign to try assigning duties.</span></div></li>
+  <li><div><b>Review requests and reports</b><span>As Principal, open Workflows → Approvals and open a pending request to review it. Open Administration → Reports to generate a school report.</span></div></li>
+  <li><div><b>See what families and staff receive</b><span>As Principal, open Communication → Announcements to publish a demo notice. Check Communication → Email Workspace → Outbox to see generated messages.</span></div></li>
+</ul><p><a href="https://techforeasylife.in/contact.html#enquiry-schools" target="_blank" rel="noopener">Ask about School OS for your school</a></p>`;
+
 export function openGuide() {
   const v = visitor();
   modal({
     title: 'How this demo works', size: 'lg', subtitle: 'School OS by TEL Education · prepared for the 2027 session',
     body: `${guideHTML()}
+      ${featureGuide()}
       <h4>Emails in this demo</h4>
       ${STATIC ? `<div class="kv"><span>This preview</span><b>Emails are written and listed in Email Workspace › Outbox, never sent</b>
         <span>Never sent to</span><b>The fictional students, parents and staff</b>
@@ -67,7 +76,8 @@ export function visitorPass({ first = true } = {}) {
     document.body.appendChild(wrap);
     let step = STATIC ? 'preview' : 'email', pending = null, poll = null, busy = false;
     const draft = { name: visitor()?.name || '', school: visitor()?.school || '', email: visitor()?.email || '', optIn: true, tomorrow: !!visitor()?.wantTomorrow };
-    const close = (result) => { clearInterval(poll); wrap.classList.add('out'); setTimeout(() => wrap.remove(), 300); document.removeEventListener('keydown', esc_); resolve(result); };
+    let closed = false;
+    const close = (result) => { if (closed) return; closed = true; clearInterval(poll); wrap.inert = true; wrap.classList.add('out'); setTimeout(() => wrap.remove(), 300); document.removeEventListener('keydown', esc_); resolve(result); };
     const esc_ = (e) => { if (e.key === 'Escape' && !first) close(null); };
     document.addEventListener('keydown', esc_);
     const note = modeNote();
@@ -77,13 +87,13 @@ export function visitorPass({ first = true } = {}) {
       if (step === 'preview') {
         main = `<div class="vis-form vis-done"><span class="vis-badge">${icon('mail', 34)}</span><small class="eyebrow">Online preview</small><h1 id="vis-h">Everything works here, emails are simulated</h1>
           <p>When something you do would email people, School OS writes the email and shows it in Email Workspace › Outbox instead of sending it. Your changes are saved in this browser only, so try anything.</p>
-          <ul class="plain vis-next"><li>${icon('userSwap', 16)} ${prefs.role ? 'Switch roles any time from the top bar.' : 'Next, choose a role to play.'}</li><li>${icon('sparkle', 16)} Each role starts with a short guided mission.</li><li>${icon('refresh', 16)} Principals can restore the demo school from Settings.</li></ul>
+          <ul class="plain vis-next"><li>${icon('userSwap', 16)} ${prefs.role ? 'Switch roles any time from the top bar.' : 'Next, choose a role to play.'}</li><li>${icon('sparkle', 16)} Open Guided tutorial from the menu for a walkthrough.</li><li>${icon('refresh', 16)} Principals can restore the demo school from Settings.</li></ul>
           <div class="vis-actions"><button type="button" class="btn btn-primary btn-lg" data-vis="done">${icon('arrowRight', 18)}<span>${first ? (prefs.role ? 'Open School OS' : 'Choose a role') : 'Done'}</span></button></div>
           <small class="muted vis-privacy">${icon('shield', 14)} To see real emails arrive in your inbox, ask TEL Education for a live demo.</small></div>`;
       } else if (step === 'email') {
         main = `<form class="vis-form" data-vis="start" novalidate>
-          <small class="eyebrow">Your demo pass</small><h1 id="vis-h">Try School OS with your own email</h1>
-          <p class="muted">Get the briefings, alerts and approvals this demo creates, in your inbox. Or skip and just explore.</p>
+          <small class="eyebrow">Interactive demo</small><h1 id="vis-h">See how School OS runs a school day</h1>
+          <p class="muted">Try covering a teacher’s absence, taking attendance or approving leave in a sample school. Add your email to see the briefings and alerts those actions create.</p>
           <div class="row2"><label class="field"><span>Your name <i>optional</i></span><input name="name" autocomplete="name" value="${esc(draft.name)}" maxlength="60"></label>
           <label class="field"><span>School <i>optional</i></span><input name="school" autocomplete="organization" value="${esc(draft.school)}" maxlength="100"></label></div>
           <label class="field"><span>Email address</span><input name="email" type="email" inputmode="email" autocomplete="email" required value="${esc(draft.email)}" placeholder="you@yourschool.edu.in"></label>
@@ -91,8 +101,8 @@ export function visitorPass({ first = true } = {}) {
           ${REMOTE ? '' : `<label class="chk"><input type="checkbox" name="tomorrow" ${draft.tomorrow ? 'checked' : ''}> <span>Also send me tomorrow’s 7:00 AM morning briefing for the role I play</span></label>`}
           <div class="callout callout-${note.tone} tight">${icon('info', 16)}<span>${esc(note.text)}</span></div>
           <p class="vis-err" role="alert" hidden></p>
-          <div class="vis-actions"><button type="submit" class="btn btn-primary btn-lg">${icon('arrowRight', 18)}<span>Continue</span></button>
-            <button type="button" class="btn btn-ghost" data-vis="skip">${first ? 'Skip, explore without email' : 'Cancel'}</button></div>
+          <div class="vis-actions"><button type="submit" class="btn btn-primary btn-lg">${icon('arrowRight', 18)}<span>${first ? 'Continue with email' : 'Continue'}</span></button>
+            <button type="button" class="btn" data-vis="skip">${first ? 'Explore without email' : 'Cancel'}</button></div>
           <small class="muted vis-privacy">${icon('shield', 14)} Your address is used only for these demo emails. It is stored on this demo server and in this browser, and “Remove my email” in Settings deletes it.</small>
         </form>`;
       } else if (step === 'code') {
@@ -142,18 +152,19 @@ export function visitorPass({ first = true } = {}) {
         try {
           if (visitor()?.id) api('api/visitor/forget', {}).catch(() => {});
           const r = await api('api/visitor/start', { ...draft, ws: prefs.ws, userId: prefs.role ? me()?.id : '', role: prefs.role || '' }, { timeout: 75000 });
+          if (closed) return;
           pending = r;
           save({ ...r.visitor, token: r.token, id: r.id, masked: r.masked, wantTomorrow: draft.tomorrow });
           step = r.needsCode ? 'code' : 'done';
+          if (step === 'done') { syncTomorrow(); if (first) { close(visitor()); return; } }
           render(); if (step === 'code') watchCode();
-          if (step === 'done') syncTomorrow();
         } catch (ex) { err(ex.noServer || ex.offline ? 'The email server is not answering right now, so emails cannot be set up. You can skip and still explore everything.' : ex.message); f.querySelector('[type=submit]').disabled = false; }
         busy = false;
       } else if (f.dataset.vis === 'verify') {
         const code = f.code.value.replace(/\D/g, '');
         if (code.length !== 6) return err('Enter the 6 digits from the email.');
         busy = true;
-        try { const r = await api('api/visitor/verify', { code }); save(r.visitor); step = 'done'; render(); syncTomorrow(); toast('Email confirmed'); }
+        try { const r = await api('api/visitor/verify', { code }); if (closed) return; save(r.visitor); step = 'done'; syncTomorrow(); if (first) close(visitor()); else { render(); toast('Email confirmed'); } }
         catch (ex) { err(ex.message); }
         busy = false;
       }
@@ -163,7 +174,7 @@ export function visitorPass({ first = true } = {}) {
       const a = b.dataset.vis;
       if (a === 'skip') { if (first) { prefs.visitorSkipped = true; savePrefs(); } close(null); }
       else if (a === 'later' || a === 'done') { if (STATIC && first) { prefs.visitorSkipped = true; savePrefs(); } close(visitor()); }
-      else if (a === 'back') { step = 'email'; render(); }
+      else if (a === 'back' && !busy) { clearInterval(poll); step = 'email'; render(); }
       else if (a === 'resend') { try { await api('api/visitor/resend', {}); toast('A new code is on its way'); watchCode(); } catch (ex) { err(ex.message); } }
     });
     wrap.addEventListener('input', (e) => { if (e.target.classList.contains('code-in')) { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); if (e.target.value.length === 6) e.target.form.requestSubmit(); } });

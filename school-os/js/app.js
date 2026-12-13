@@ -103,7 +103,7 @@ function shellHTML() {
     <header class="topbar" id="topbar"></header>
     <div id="banner" class="banner-host" role="region" aria-label="Urgent notices"></div>
     <main id="main" tabindex="-1"></main>
-    <footer class="app-foot"><span class="foot-logo" aria-hidden="true"></span><span>School OS by TEL Education · ${esc(ws().session || '')} · Fictional demo data</span></footer>
+    <footer class="app-foot"><span class="foot-logo" aria-hidden="true"></span><span>School OS by TEL Education · ${esc(ws().session || '')} · Fictional demo data</span><a href="https://techforeasylife.in/contact.html#enquiry-schools" target="_blank" rel="noopener">Ask about School OS</a></footer>
   </div>
   <nav class="bottom-nav" id="bottom-nav" aria-label="Quick navigation"></nav>`;
 }
@@ -406,7 +406,7 @@ function openHelp() {
       <button type="button" class="qtile tone-mint" data-act="app.story">${icon('play', 24)}<span>Watch the story again</span></button>
       <button type="button" class="qtile tone-sky" data-act="app.rolePick">${icon('userSwap', 24)}<span>Explore another role</span></button>
       <button type="button" class="qtile tone-peach" data-act="app.go" data-to="#/settings/accessibility">${icon('type', 24)}<span>Text size and accessibility</span></button></div>
-      <h4>Keyboard shortcuts</h4><div class="kv"><span><kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>/</kbd></span><b>Search everything</b><span><kbd>Esc</kbd></span><b>Close a window</b><span><kbd>Enter</kbd> in marks entry</span><b>Next student</b><span><kbd>Enter</kbd> in messages</span><b>Send</b></div>
+      <p><a href="https://techforeasylife.in/contact.html#enquiry-schools" target="_blank" rel="noopener">Ask about School OS for your school</a></p><h4>Keyboard shortcuts</h4><div class="kv"><span><kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>/</kbd></span><b>Search everything</b><span><kbd>Esc</kbd></span><b>Close a window</b><span><kbd>Enter</kbd> in marks entry</span><b>Next student</b><span><kbd>Enter</kbd> in messages</span><b>Send</b></div>
       <h4>Good to know</h4><ul class="plain"><li>Everything saves automatically on this device, even offline.</li><li>Every change is recorded in the Audit Log with who and when.</li><li>Email shows <b>DEMO</b> when nothing is really sent, and <b>LIVE</b> only when the school’s server is connected to Resend.</li><li>All people, students and records in this demo are fictional.</li></ul>`,
     onMount: (el, close) => el.addEventListener('click', (e) => { if (e.target.closest('[data-act]')) setTimeout(close, 0); }),
   });
@@ -421,7 +421,7 @@ function rolePicker(first) {
     const wrap = document.createElement('div');
     wrap.className = 'role-screen' + (first ? ' first' : '');
     wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'rp-h');
-    wrap.innerHTML = `<div class="rp-inner"><div class="rp-head"><span class="rp-logo" role="img" aria-label="TEL Education"></span><div><h1 id="rp-h">${first ? 'Choose your role' : 'Switch role'}</h1><p>${first ? `Welcome to ${esc(ws().schoolName || 'School OS')}. Each role has its own dashboard, tools and permissions. You can switch any time.` : 'Explore School OS as someone else. The data stays the same; what you can see and do changes.'}</p></div>${first ? '' : `<button type="button" class="icon-btn rp-x" aria-label="Close">${icon('x')}</button>`}</div><div class="role-grid">${roleCards()}</div><p class="rp-foot">${icon('info', 14)} Greenfield Valley Public School is fictional. No real student data is used.</p></div>`;
+    wrap.innerHTML = `<div class="rp-inner"><div class="rp-head"><span class="rp-logo" role="img" aria-label="TEL Education"></span><div><h1 id="rp-h">${first ? 'Choose your role' : 'Switch role'}</h1><p>${first ? `Welcome to ${esc(ws().schoolName || 'School OS')}. Each role has its own dashboard, tools and permissions. You can switch any time.` : 'Explore School OS as someone else. The data stays the same; what you can see and do changes.'}</p></div>${first ? '' : `<button type="button" class="icon-btn rp-x" aria-label="Close">${icon('x')}</button>`}</div><div class="role-grid">${roleCards()}</div><p class="rp-foot">Try a fictional school. Open Guided tutorial from the menu whenever you want a walkthrough.</p><p class="rp-enquiry"><a href="https://techforeasylife.in/contact.html#enquiry-schools" target="_blank" rel="noopener">Ask about School OS for your school</a></p></div>`;
     document.body.appendChild(wrap);
     const done = (r) => { wrap.classList.add('out'); document.removeEventListener('keydown', esc_, true); setTimeout(() => wrap.remove(), 300); resolve(r); };
     const esc_ = (e) => { if (e.key === 'Escape' && !first) { e.stopPropagation(); done(null); } };
@@ -440,7 +440,7 @@ function enterRole(r) {
   applyAppearance(); renderChrome();
   toast(`You are now the ${ROLES[r].label}: ${me()?.name}`);
   syncTomorrow();
-  if (!prefs.tutorialDone?.[r]) setTimeout(() => startTour({ role: r }), 700);
+
 }
 
 // ------------------------------------------------------------------ story
@@ -461,6 +461,8 @@ function mountShell() {
 // add &tour=1 to keep the tutorial); ?intro=1 plays the story again.
 let storyStart = '';
 let presenter = false;
+let replayIntro = false;
+let presenterTour = false;
 // The TEL Education intro and the story play once per visit (each new tab or browser session),
 // not only on the very first visit, so a school opening the link again still sees them.
 const INTRO_KEY = 'schoolos:introPlayed';
@@ -471,9 +473,10 @@ function applyPresenterLink() {
   const as = q.get('as');
   if (as && ROLES[as]) {
     prefs.seenStory = true; prefs.role = as; presenter = true; if (!prefs.visitor) prefs.visitorSkipped = true;
-    prefs.tutorialDone = { ...(prefs.tutorialDone || {}), [as]: q.get('tour') !== '1' };
+    presenterTour = q.get('tour') === '1';
   }
-  if (q.get('intro') === '1') prefs.seenStory = false;
+  replayIntro = q.get('intro') === '1';
+  if (replayIntro) prefs.seenStory = false;
   if (/^s\d+$/.test(q.get('story') || '')) { prefs.seenStory = false; storyStart = q.get('story'); }
   savePrefs();
   history.replaceState(null, '', location.pathname + (location.hash || '#/dashboard'));
@@ -492,18 +495,17 @@ async function boot() {
   document.getElementById('splash')?.classList.add('out');
   setTimeout(() => document.getElementById('splash')?.remove(), 600);
   // The demo email pass comes first, so visitors receive the emails from their first action.
-  // (A static preview has no email server: its note comes after the story instead.)
+  // Static previews explain simulated delivery on the dashboard.
   if (!STATIC && !storyStart && !prefs.visitor && !prefs.visitorSkipped) await visitorPass({ first: true });
   if (!prefs.seenStory || (!presenter && !introPlayed())) {
-    await playStory({ school: ws().schoolName, first: true, startAt: storyStart });
+    await playStory({ school: ws().schoolName, first: true, startAt: storyStart, autoplay: !replayIntro });
     prefs.seenStory = true; savePrefs();
     try { sessionStorage.setItem(INTRO_KEY, '1'); } catch { /* private mode: plays again next load */ }
   }
-  if (!prefs.visitor && !prefs.visitorSkipped) await visitorPass({ first: true });
   if (!prefs.role) { await rolePicker(true); return; }
   mountShell();
   renderMain(false);
-  if (!prefs.tutorialDone?.[prefs.role]) setTimeout(() => startTour({ role: prefs.role }), 800);
+  if (presenterTour) setTimeout(() => startTour({ role: prefs.role, force: true }), 800);
 }
 window.addEventListener('online', () => { renderBanner(); mail.flush?.(); });
 window.addEventListener('offline', renderBanner);
