@@ -319,7 +319,7 @@ const openingHTML = (total) => `<div class="st-open" id="st-open">
 
 let active = false;
 export const storyActive = () => active;
-export function playStory({ school = '', first = false, startAt = '' } = {}) {
+export function playStory({ school = '', first = false, startAt = '', autoplay = false } = {}) {
   if (active) return Promise.resolve();
   active = true;
   return new Promise(async (resolve) => {
@@ -339,7 +339,7 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
     // voice is never cut. Without the files, the older live mix below is used.
     const STM = man.soundtrack;
     const canM4a = (() => { try { return !!new Audio().canPlayType('audio/mp4; codecs="mp4a.40.2"'); } catch { return false; } })();
-    const ST = !!(STM?.opening?.src && STM?.story?.src && STM.story.scenes?.length && canM4a);
+    const ST = !!(STM?.opening?.src && STM?.story?.src && STM.story.scenes?.length === SCENES.length && canM4a);
     const TL = ST ? STM.story.scenes : null;
     const stO = ST ? makeAudio(STM.opening.src) : null, stS = ST ? makeAudio(STM.story.src) : null;
     for (const a of [stO, stS]) if (a) { a.muted = !prefs.audio; a.addEventListener('playing', () => { a._blocked = false; soundCheck(); }); }
@@ -383,14 +383,15 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       <div class="st-stamp" id="st-stamp" aria-live="polite"></div>
       <div class="st-chapter" id="st-chapter" aria-hidden="true"></div>
       <div class="st-cap" id="st-cap" aria-live="polite"></div>
-      <div class="st-controls"><button type="button" class="st-btn" data-s="pause" aria-label="Pause">${icon('pause', 18)}</button><button type="button" class="st-btn st-snd" data-s="mute" title="Sound on or off (M)">${soundLabel()}</button><button type="button" class="st-btn ${prefs.captions ? 'on' : ''}" data-s="cc" aria-label="Captions" aria-pressed="${prefs.captions}">${icon('cc', 18)}</button>
+      <div class="st-controls" inert><button type="button" class="st-btn" data-s="pause" aria-label="Pause">${icon('pause', 18)}</button><button type="button" class="st-btn st-snd" data-s="mute" title="Sound on or off (M)">${soundLabel()}</button><button type="button" class="st-btn ${prefs.captions ? 'on' : ''}" data-s="cc" aria-label="Captions" aria-pressed="${prefs.captions}">${icon('cc', 18)}</button>
         <span class="st-n" id="st-n"></span>
         <div class="st-progress" aria-hidden="true">${SCENES.map((x) => `<span class="${x.act}"><i></i></span>`).join('')}</div>
-        <button type="button" class="st-btn" data-s="replay" aria-label="Replay from start">${icon('replay', 18)}</button><button type="button" class="st-skip" data-s="skip">Skip intro ${icon('skip', 16)}</button></div>
+        <button type="button" class="st-btn" data-s="replay" aria-label="Replay from start">${icon('replay', 18)}</button><button type="button" class="st-skip" data-s="skip">Skip to demo ${icon('skip', 16)}</button></div>
       ${openingHTML(total)}
+      <button type="button" class="st-skip st-opening-skip" data-s="skip">Skip to demo ${icon('skip', 16)}</button>
       <div class="st-buffer" aria-hidden="true">${icon('volume', 15)}<span>Loading sound…</span></div>
       <button type="button" class="op-sound" id="op-sound" hidden>${icon('volume', 16)}<span>Tap for sound</span></button>
-      <div class="st-end" id="st-end" hidden><button type="button" class="st-begin" data-s="enter">${icon('arrowRight', 22)}<span>Enter School OS</span></button><button type="button" class="st-link" data-s="replay">Watch again</button>${credits.length ? `<small class="st-credits">${credits.map(esc).join(' · ')}</small>` : ''}</div>
+      <div class="st-end" id="st-end" hidden><button type="button" class="st-begin" data-s="enter">${icon('arrowRight', 22)}<span>Enter School OS</span></button><a class="st-link" href="https://techforeasylife.in/contact.html#enquiry-schools" target="_blank" rel="noopener">Ask about School OS for your school</a><button type="button" class="st-link" data-s="replay">Watch again</button>${credits.length ? `<small class="st-credits">${credits.map(esc).join(' · ')}</small>` : ''}</div>
     </div>`;
     document.body.appendChild(root);
     document.body.classList.add('story-open');
@@ -404,7 +405,8 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       root.style.setProperty('--k', k.toFixed(4));
     };
     fit(); addEventListener('resize', fit);
-    const applyCC = () => { cap.classList.toggle('hide', !prefs.captions); $('[data-s=cc]').classList.toggle('on', prefs.captions); };
+    let showCaptions = autoplay || prefs.captions;
+    const applyCC = () => { cap.classList.toggle('hide', !showCaptions); const button = $('[data-s=cc]'); button.classList.toggle('on', showCaptions); button.setAttribute('aria-pressed', showCaptions); };
     applyCC();
     const typeCaption = (txt) => {
       clearInterval(typeT); cap.innerHTML = '<span></span>';
@@ -495,6 +497,7 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       stamp.className = 'st-stamp';
       counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(SCENES.length).padStart(2, '0')}`;
       typeCaption(sc.caption);
+      for (const bar of bars) bar.firstElementChild.style.width = '0%';
       bars.forEach((b, k) => { b.classList.toggle('done', k < i); b.classList.toggle('cur', k === i); });
       // Music: act one plays from the top; "musicAfter" starts from the top when it first fades in.
       if (sc.act === 'before' && prev?.act !== 'before') { if (mA?._fromOpening) mA._fromOpening = false; else seek(mA); }
@@ -538,7 +541,7 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       runCounters(); drawTally(); mix();
       const bar = bars[idx]?.querySelector('i'); if (bar) bar.style.width = `${Math.min(100, (t / dur()) * 100)}%`;
       if (t >= dur()) {
-        if (sc.final) { playing = false; clearInterval(timer); root.classList.add('ended'); $('#st-end').hidden = false; $('[data-s=enter]')?.focus(); return; }
+        if (sc.final) { pause(); root.classList.add('ended'); $('#st-end').hidden = false; $('[data-s=enter]')?.focus(); return; }
         show(idx + 1);
       }
     };
@@ -565,6 +568,8 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       for (const a of [...tracks, stO, stS]) if (a) { a.pause(); a.removeAttribute('src'); a.load(); a._gain?.disconnect(); }
       document.removeEventListener('keydown', keys, true); removeEventListener('resize', fit);
       root.classList.add('closing'); document.body.classList.remove('story-open');
+      ctx?.removeEventListener?.('statechange', soundCheck);
+      root.inert = true;
       setTimeout(() => root.remove(), 700);
       prefs.seenStory = true; savePrefs();
       resolve();
@@ -699,10 +704,18 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       openTimers = [setTimeout(() => splash.classList.add('out'), T.out * 1000), setTimeout(showCard, T.card * 1000)];
       splash.addEventListener('click', showCard);
     };
-    const begin = () => { audio(); clearInterval(opFade); stO?.pause(); gate.hidden = true; openTimers.forEach(clearTimeout); open.classList.add('gone'); root.classList.remove('opening'); root.classList.add('running'); show(Math.max(0, SCENES.findIndex((x) => x.id === startAt))); play(); };
+    const begin = (scene = Math.max(0, SCENES.findIndex((x) => x.id === startAt))) => {
+      pause(); clearInterval(opFade); stO?.pause(); gate.hidden = true;
+      openTimers.forEach(clearTimeout); cancelAnimationFrame(raf); removeEventListener('resize', relayout);
+      open.inert = true; open.classList.add('gone');
+      root.classList.remove('opening'); root.classList.add('running');
+      $('.st-controls').inert = false;
+      show(scene); play();
+      $('[data-s=pause]').focus({ preventScroll: true });
+    };
     const keys = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); return; }
-      if (!gate.hidden) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unlockAndOpen(); } return; }
+      if (!gate.hidden) { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button, a')) { e.preventDefault(); unlockAndOpen(); } return; }
       if (root.classList.contains('opening') && card.hidden && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showCard(); return; }
       if (e.key === ' ' && root.classList.contains('running') && !e.target.closest('button')) { e.preventDefault(); playing ? pause() : play(); }
       else if (e.key === 'ArrowRight' && root.classList.contains('running') && idx < SCENES.length - 1) { e.preventDefault(); show(idx + 1); }
@@ -717,11 +730,11 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
       if (s === 'begin') begin();
       else if (s === 'skip' || s === 'enter') finish();
       else if (s === 'pause') { if (!root.classList.contains('running')) return; playing ? pause() : play(); }
-      else if (s === 'replay') { audio(); clearInterval(opFade); stO?.pause(); gate.hidden = true; open.classList.add('gone'); root.classList.remove('opening', 'ended'); root.classList.add('running'); $('#st-end').hidden = true; clearInterval(timer); playing = false; show(0); play(); }
+      else if (s === 'replay') begin(0);
       else if (s === 'gate') unlockAndOpen();
       else if (s === 'mute') { prefs.audio = !prefs.audio; savePrefs(); b.innerHTML = soundLabel(); for (const a of [stO, stS]) if (a) a.muted = !prefs.audio; if (voGain) voGain.gain.value = prefs.audio ? voVol : 0; for (const a of tracks) if (!a._gain) a.muted = !prefs.audio; if (prefs.audio && playing) startSound(); mix(); soundCheck(); }
-      else if (s === 'cc') { prefs.captions = !prefs.captions; savePrefs(); b.setAttribute('aria-pressed', prefs.captions); applyCC(); }
+      else if (s === 'cc') { showCaptions = !showCaptions; prefs.captions = showCaptions; savePrefs(); applyCC(); }
     });
-    if (!first || startAt) begin(); else runOpening();
+    if (autoplay || !first || startAt) begin(); else { runOpening(); $('.st-opening-skip').focus({ preventScroll: true }); }
   });
 }

@@ -455,3 +455,28 @@
 .st-buffer { position: absolute; left: 50%; top: calc(7vh + 18px); z-index: 12; transform: translate(-50%, -6px); display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff; font: 600 .82rem/1 system-ui, -apple-system, 'Segoe UI', sans-serif; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
 .story.buffering .st-buffer { opacity: 1; transform: translate(-50%, 0); }
 .story.buffering .st-buffer svg { animation: pulseIcon 1.2s ease-in-out infinite; }
+
+/* Keep the escape route visible before the playback controls appear. */
+.st-opening-skip {
+  position: absolute;
+  z-index: 15;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  background: #17171e;
+}
+.story.running .st-opening-skip { display: none; }
+.st-controls { min-height: 56px; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+.st-cap { bottom: calc(max(56px, 7vh) + 14px + env(safe-area-inset-bottom)); }
+.st-end { overflow-y: auto; justify-content: safe flex-end; padding-bottom: calc(max(56px, 7vh) + 26px + env(safe-area-inset-bottom)); }
+.story.ended .st-controls { z-index: 9; }
+@media (max-width: 600px) {
+  .st-hud { max-width: calc(100% - 128px); }
+  .st-tally { gap: 4px; padding: 5px 8px; right: max(8px, env(safe-area-inset-right)); }
+  .st-tally .dots { display: none; }
+  .st-tally b { font-size: 1rem; }
+  .st-tally small { font-size: .62rem; letter-spacing: 0; }
+}
+@media (max-width: 380px) {
+  .st-controls .st-progress { display: none; }
+  .st-controls .st-skip { margin-inline-start: auto; white-space: nowrap; }
+}

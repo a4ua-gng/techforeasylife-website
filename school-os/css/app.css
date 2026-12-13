@@ -907,3 +907,18 @@ input::-webkit-date-and-time-value { text-align: left; }
 html { overflow-x: hidden; } /* on html only: hidden on body would break the sticky top bar */
 @supports (overflow: clip) { html, body { overflow-x: clip; } }
 .kpi { overflow: hidden; }
+
+/* Allow the form to scroll on short screens without clipping its heading. */
+.vis-screen { align-items: safe center; }
+.vis-main, .vis-side { min-width: 0; overflow-wrap: anywhere; }
+.rp-enquiry { text-align: center; margin: 8px 0 0; }
+.app-foot { flex-wrap: wrap; }
+@media (max-width: 540px) {
+  .vis-screen { align-items: start; }
+  .vis-main { padding: 24px 18px; }
+  .vis-side { padding: 24px 18px; }
+  .vis-form .row2 { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .vis-actions { align-items: stretch; flex-direction: column; }
+}
+
+.guide-list .guide-workflow { display: block; }
