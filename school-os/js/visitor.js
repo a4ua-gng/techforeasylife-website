@@ -13,11 +13,11 @@ export const visitor = () => prefs.visitor || null;
 const active = () => { const v = visitor(); return !!(v && (v.status === 'verified' || v.status === 'simulated')); };
 const modeNote = () => {
   const s = mail.status || {};
-  if (s.mode === 'live' && s.sandbox) return { tone: 'butter', text: 'This server uses Resend’s test sender, which can only deliver to the Resend account owner. Other addresses will show “failed” until the school verifies its own sending domain.' };
-  if (s.mode === 'live') return { tone: 'mint', text: 'Real email. You will get a 6-digit code first, then at most 25 demo emails a day.' };
-  if (s.mode === 'blocked') return { tone: 'rose', text: 'Email sending is paused on this server. You can still explore everything.' };
-  if (REMOTE && s.mode !== 'demo') return { tone: 'sky', text: 'Real email. You will get a 6-digit code first. The email server may take up to a minute to wake the first time.' };
-  return { tone: 'sky', text: 'This server is in demo email mode: emails are simulated and listed in the Outbox. Nothing leaves the server.' };
+  if (s.mode === 'live' && s.sandbox) return 'This test sender can only deliver to the Resend account owner.';
+  if (s.mode === 'live') return 'We’ll email a 6-digit code to confirm your address.';
+  if (s.mode === 'blocked') return 'Email delivery is paused. You can still explore the demo.';
+  if (REMOTE && s.mode !== 'demo') return 'The email server may take up to a minute to respond.';
+  return 'Emails are simulated and appear in Email Workspace › Outbox.';
 };
 
 // ------------------------------------------------------------------ the guide
@@ -31,7 +31,7 @@ export const GUIDE = [
   ['cloud', 'Works offline', 'Changes save on this device first and sync when the connection returns. Every change is recorded in the Audit Log.'],
   ['contrast', 'Pastel, White or Black', 'Pick a look with the half-circle button in the top bar. Text size, high contrast and reduced motion are in Settings.'],
 ];
-const guideHTML = (compact = false) => `<ul class="guide-list ${compact ? 'compact' : ''}">${GUIDE.map(([ic, h, p]) => `<li><span class="g-ic">${icon(ic, 20)}</span><div><b>${esc(h)}</b><span>${esc(p)}</span></div></li>`).join('')}</ul>`;
+const guideHTML = () => `<ul class="guide-list">${GUIDE.map(([ic, h, p]) => `<li><span class="g-ic">${icon(ic, 20)}</span><div><b>${esc(h)}</b><span>${esc(p)}</span></div></li>`).join('')}</ul>`;
 
 export function openGuide() {
   const v = visitor();
@@ -57,116 +57,298 @@ export function openGuide() {
 }
 
 // ------------------------------------------------------------------ the pass screen
-export function visitorPass({ first = true } = {}) {
-  return new Promise(async (resolve) => {
-    // Show the screen within a moment even if the email server is still waking up.
-    if (!['live', 'demo', 'blocked'].includes(mail.status?.mode)) { try { await Promise.race([mail.checkStatus(), new Promise((r) => setTimeout(r, 2500))]); } catch { /* shown as demo */ } }
+export async function visitorPass({ first = true } = {}) {
+  // Give the status check a moment, even when the email server is waking up.
+  if (!STATIC && !['live', 'demo', 'blocked'].includes(mail.status?.mode)) {
+    await Promise.race([mail.checkStatus().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
+  }
+  return new Promise((resolve) => {
+    const opener = document.activeElement;
     const wrap = document.createElement('div');
     wrap.className = 'vis-screen' + (first ? ' first' : '');
-    wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'vis-h');
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-labelledby', 'vis-h');
     document.body.appendChild(wrap);
-    let step = STATIC ? 'preview' : 'email', pending = null, poll = null, busy = false;
+
+    let step = STATIC ? 'preview' : 'email';
+    let pending = null, poll = null, cooldown = null, resendAt = 0;
+    let busy = false, resending = false, closed = false, deliveryCheck = 0;
     const draft = { name: visitor()?.name || '', school: visitor()?.school || '', email: visitor()?.email || '', optIn: true, tomorrow: !!visitor()?.wantTomorrow };
-    const close = (result) => { clearInterval(poll); wrap.classList.add('out'); setTimeout(() => wrap.remove(), 300); document.removeEventListener('keydown', esc_); resolve(result); };
-    const esc_ = (e) => { if (e.key === 'Escape' && !first) close(null); };
-    document.addEventListener('keydown', esc_);
-    const note = modeNote();
+    const close = (result) => {
+      if (closed) return;
+      closed = true;
+      clearTimeout(poll);
+      clearInterval(cooldown);
+      document.removeEventListener('keydown', onEscape, true);
+      wrap.remove();
+      if (!first && opener?.isConnected) opener.focus();
+      resolve(result);
+    };
+    const skip = () => {
+      if (first && (step === 'email' || STATIC)) {
+        prefs.visitorSkipped = true;
+        savePrefs();
+      }
+      close(first && (step === 'code' || step === 'done') ? visitor() : null);
+    };
+    const onEscape = (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      skip();
+    };
+    document.addEventListener('keydown', onEscape, true);
+
+    const skipButton = `<button type="button" class="btn btn-ghost" data-vis="skip">${first ? 'Skip for now' : 'Cancel'}</button>`;
+    const actions = (label) => `<div class="vis-actions"><button type="submit" class="btn btn-primary">${label}</button>${skipButton}</div>`;
+    const proceed = (label) => `<div class="vis-actions"><button type="button" class="btn btn-primary" data-vis="done">${label}</button></div>`;
+    const error = (name) => `<p id="vis-error-${name}" class="vis-err" aria-live="polite" aria-atomic="true"></p>`;
     const render = () => {
-      const left = `<aside class="vis-side"><span class="vis-logo" role="img" aria-label="TEL Education"></span><h2>How this demo works</h2>${guideHTML(true)}</aside>`;
-      let main = '';
+      const guide = `<aside class="vis-side">
+        <span class="vis-logo" role="img" aria-label="TEL Education"></span>
+        <h2>How this demo works</h2>
+        <ul class="vis-points"><li>Explore a fictional school.</li><li>Try any role and follow its guided tour.</li>
+          <li>${STATIC ? 'Find simulated emails in the Outbox.' : 'See the emails your actions create.'}</li></ul>
+        <details><summary>More about this demo</summary>
+          <p>Switch roles and themes from the top bar. Replay tours from Help.</p>
+          <p>Changes save on this device${STATIC ? '.' : ' and sync when you reconnect.'} Principals can reset the school in Settings.</p>
+        </details>
+      </aside>`;
+      let main;
       if (step === 'preview') {
-        main = `<div class="vis-form vis-done"><span class="vis-badge">${icon('mail', 34)}</span><small class="eyebrow">Online preview</small><h1 id="vis-h">Everything works here, emails are simulated</h1>
-          <p>When something you do would email people, School OS writes the email and shows it in Email Workspace › Outbox instead of sending it. Your changes are saved in this browser only, so try anything.</p>
-          <ul class="plain vis-next"><li>${icon('userSwap', 16)} ${prefs.role ? 'Switch roles any time from the top bar.' : 'Next, choose a role to play.'}</li><li>${icon('sparkle', 16)} Each role starts with a short guided mission.</li><li>${icon('refresh', 16)} Principals can restore the demo school from Settings.</li></ul>
-          <div class="vis-actions"><button type="button" class="btn btn-primary btn-lg" data-vis="done">${icon('arrowRight', 18)}<span>${first ? (prefs.role ? 'Open School OS' : 'Choose a role') : 'Done'}</span></button></div>
-          <small class="muted vis-privacy">${icon('shield', 14)} To see real emails arrive in your inbox, ask TEL Education for a live demo.</small></div>`;
+        main = `<div class="vis-form"><h1 id="vis-h" tabindex="-1">Explore School OS</h1>
+          <p>This preview simulates email. Open Email Workspace › Outbox to see what your actions create.</p>
+          ${proceed(first ? (prefs.role ? 'Open School OS' : 'Choose a role') : 'Done')}
+        </div>`;
       } else if (step === 'email') {
         main = `<form class="vis-form" data-vis="start" novalidate>
-          <small class="eyebrow">Your demo pass</small><h1 id="vis-h">Try School OS with your own email</h1>
-          <p class="muted">Get the briefings, alerts and approvals this demo creates, in your inbox. Or skip and just explore.</p>
-          <div class="row2"><label class="field"><span>Your name <i>optional</i></span><input name="name" autocomplete="name" value="${esc(draft.name)}" maxlength="60"></label>
-          <label class="field"><span>School <i>optional</i></span><input name="school" autocomplete="organization" value="${esc(draft.school)}" maxlength="100"></label></div>
-          <label class="field"><span>Email address</span><input name="email" type="email" inputmode="email" autocomplete="email" required value="${esc(draft.email)}" placeholder="you@yourschool.edu.in"></label>
-          <label class="chk"><input type="checkbox" name="optIn" ${draft.optIn ? 'checked' : ''}> <span>Send me a copy of the emails my actions create (at most 25 a day)</span></label>
-          ${REMOTE ? '' : `<label class="chk"><input type="checkbox" name="tomorrow" ${draft.tomorrow ? 'checked' : ''}> <span>Also send me tomorrow’s 7:00 AM morning briefing for the role I play</span></label>`}
-          <div class="callout callout-${note.tone} tight">${icon('info', 16)}<span>${esc(note.text)}</span></div>
-          <p class="vis-err" role="alert" hidden></p>
-          <div class="vis-actions"><button type="submit" class="btn btn-primary btn-lg">${icon('arrowRight', 18)}<span>Continue</span></button>
-            <button type="button" class="btn btn-ghost" data-vis="skip">${first ? 'Skip, explore without email' : 'Cancel'}</button></div>
-          <small class="muted vis-privacy">${icon('shield', 14)} Your address is used only for these demo emails. It is stored on this demo server and in this browser, and “Remove my email” in Settings deletes it.</small>
+          <h1 id="vis-h" tabindex="-1">Get demo emails</h1>
+          <p class="muted">${esc(modeNote())}</p>
+          <div class="vis-fields">
+            <div><label class="field"><span>Your name <i>optional</i></span><input name="name" autocomplete="name" value="${esc(draft.name)}" maxlength="60" aria-describedby="vis-error-name"></label>${error('name')}</div>
+            <div><label class="field"><span>School <i>optional</i></span><input name="school" autocomplete="organization" value="${esc(draft.school)}" maxlength="100" aria-describedby="vis-error-school"></label>${error('school')}</div>
+          </div>
+          <label class="field"><span>Email address</span><input name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" value="${esc(draft.email)}" aria-describedby="vis-error-email"></label>
+          ${error('email')}
+          <label class="chk"><input type="checkbox" name="optIn" ${draft.optIn ? 'checked' : ''}><span>Send me copies of demo emails (up to 25 a day)</span></label>
+          ${REMOTE ? '' : `<label class="chk"><input type="checkbox" name="tomorrow" ${draft.tomorrow ? 'checked' : ''}><span>Send tomorrow’s 7:00 AM briefing for my role</span></label>`}
+          ${error('request')}
+          ${actions('Continue')}
+          <small class="muted">You can remove your email in Settings.</small>
         </form>`;
       } else if (step === 'code') {
         main = `<form class="vis-form" data-vis="verify" novalidate>
-          <small class="eyebrow">Step 2 of 2</small><h1 id="vis-h">Check your inbox</h1>
-          <p>We sent a 6-digit code to <b>${esc(pending?.masked || draft.email)}</b>. It expires in 15 minutes.</p>
-          <label class="field"><span>Code</span><input name="code" class="code-in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>
-          <div class="vis-delivery" aria-live="polite">${icon('refresh', 14, 'spin')} Sending the code…</div>
-          <p class="vis-err" role="alert" hidden></p>
-          <div class="vis-actions"><button type="submit" class="btn btn-primary btn-lg">${icon('tick', 18)}<span>Confirm</span></button>
-            <button type="button" class="btn btn-ghost" data-vis="resend">Send a new code</button><button type="button" class="btn btn-ghost" data-vis="back">Use a different email</button></div>
-          ${first ? '<button type="button" class="btn-link" data-vis="later">Continue without confirming</button>' : ''}
+          <h1 id="vis-h" tabindex="-1">Check your inbox</h1>
+          <p>Enter the code for <b>${esc(pending?.masked || draft.email)}</b> within 15 minutes.</p>
+          <label class="field"><span>6-digit code</span><input name="code" class="code-in" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required aria-describedby="vis-error-code"></label>
+          ${error('code')}
+          <p class="vis-delivery" role="status">Sending your code…</p>
+          ${error('request')}
+          ${actions('Confirm email')}
+          <div class="vis-actions vis-secondary"><button type="button" class="btn btn-ghost" data-vis="resend">Send a new code</button><button type="button" class="btn btn-ghost" data-vis="back">Use a different email</button></div>
         </form>`;
       } else {
         const v = visitor();
-        main = `<div class="vis-form vis-done"><span class="vis-badge">${icon('check', 34)}</span><small class="eyebrow">You’re set</small><h1 id="vis-h">${v?.status === 'verified' ? 'Your email is confirmed' : 'Demo emails are simulated here'}</h1>
-          <p>${v?.status === 'verified' ? `A welcome email with tips is on its way to <b>${esc(v.email)}</b>. From now on, when you do something that emails people, you get one copy.` : 'This server has no email account connected, so the emails are simulated. You will see each one in Email Workspace › Outbox.'}</p>
-          <ul class="plain vis-next"><li>${icon('userSwap', 16)} ${!prefs.seenStory ? 'Next: a two-minute story of one school day, then choose a role.' : prefs.role ? 'Switch roles any time from the top bar.' : 'Next, choose a role to play.'}</li><li>${icon('mail', 16)} “Email me this briefing” is on your dashboard.</li><li>${icon('settings', 16)} Change or remove your email in Settings › Email & delivery.</li></ul>
-          <div class="vis-actions"><button type="button" class="btn btn-primary btn-lg" data-vis="done">${icon('arrowRight', 18)}<span>${first ? (!prefs.seenStory ? 'Start the demo' : prefs.role ? 'Open School OS' : 'Choose a role') : 'Done'}</span></button></div></div>`;
+        const verified = v?.status === 'verified';
+        main = `<div class="vis-form"><h1 id="vis-h" tabindex="-1">${verified ? 'Your email is confirmed' : 'Demo emails are simulated'}</h1>
+          <p>${verified ? `Your welcome email is on its way to <b>${esc(v.email)}</b>.` : 'Find simulated emails in Email Workspace › Outbox.'}</p>
+          ${proceed(first ? (!prefs.seenStory ? 'Start the demo' : prefs.role ? 'Open School OS' : 'Choose a role') : 'Done')}
+        </div>`;
       }
-      wrap.innerHTML = `<div class="vis-card">${left}<div class="vis-main">${!first ? `<button type="button" class="icon-btn vis-x" data-vis="skip" aria-label="Close">${icon('x')}</button>` : ''}${main}</div></div>`;
-      setTimeout(() => wrap.querySelector(step === 'code' ? '.code-in' : step === 'email' ? 'input[name=email]' : '[data-vis=done]')?.focus(), 60);
+      wrap.innerHTML = `<div class="vis-card">${guide}<div class="vis-main">${!first && step !== 'email' && step !== 'code' ? `<button type="button" class="icon-btn vis-x" data-vis="skip" aria-label="Close">${icon('x')}</button>` : ''}${main}</div></div>`;
+      wrap.scrollTop = 0;
+      wrap.querySelector(step === 'code' ? '.code-in' : '#vis-h')?.focus();
+      updateActions();
     };
-    const err = (msg) => { const p = wrap.querySelector('.vis-err'); if (p) { p.textContent = msg; p.hidden = !msg; } };
+
+    const showError = (name, message) => {
+      const region = wrap.querySelector('#vis-error-' + name);
+      if (region) region.textContent = message;
+      const field = wrap.querySelector(`input[name="${name}"]`);
+      if (!field) return;
+      if (message) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+    };
+    const requestError = (ex) => ex.name === 'AbortError'
+      ? 'The email server took too long. Please try again.'
+      : ex.noServer || ex.offline || ex.status >= 500
+        ? 'Could not reach the email server. Please try again.'
+        : ex.message;
+    const updateActions = () => {
+      const submit = wrap.querySelector('[type=submit]');
+      const back = wrap.querySelector('[data-vis=back]');
+      const resend = wrap.querySelector('[data-vis=resend]');
+      if (submit) {
+        submit.disabled = busy;
+        submit.textContent = step === 'email'
+          ? (busy ? 'Setting up email…' : 'Continue')
+          : (busy && !resending ? 'Checking code…' : 'Confirm email');
+      }
+      if (back) back.disabled = busy;
+      if (resend) {
+        const seconds = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
+        resend.disabled = busy || seconds > 0;
+        resend.textContent = resending ? 'Sending…' : seconds ? `Resend in ${seconds}s` : 'Send a new code';
+      }
+    };
+    const startCooldown = () => {
+      resendAt = Date.now() + 30000;
+      clearInterval(cooldown);
+      cooldown = setInterval(() => {
+        updateActions();
+        if (Date.now() >= resendAt) clearInterval(cooldown);
+      }, 250);
+      updateActions();
+    };
     const watchCode = () => {
-      clearInterval(poll);
+      clearTimeout(poll);
+      const check = ++deliveryCheck;
+      const box = wrap.querySelector('.vis-delivery');
+      box.classList.remove('bad');
+      box.textContent = 'Sending your code…';
       const tick = async () => {
-        if (step !== 'code') return clearInterval(poll);
         try {
           const r = await api('api/visitor/me');
-          const c = r.emails.find((e) => e.category === 'visitor-code');
-          const box = wrap.querySelector('.vis-delivery'); if (!box || !c) return;
-          if (c.status === 'failed' || c.status === 'blocked') { box.className = 'vis-delivery bad'; box.innerHTML = `${icon('alert', 14)} The code could not be delivered: ${esc(c.error || c.status)}`; clearInterval(poll); }
-          else if (['sent', 'delivered'].includes(c.status)) box.innerHTML = `${icon('tick', 14)} Code ${c.status}. Check spam if you don’t see it.`;
-        } catch { /* keep polling */ }
+          if (closed || check !== deliveryCheck || !box.isConnected) return;
+          const codeEmail = r.emails.find((e) => e.category === 'visitor-code');
+          if (['failed', 'blocked'].includes(codeEmail?.status)) {
+            box.classList.add('bad');
+            box.textContent = 'The code could not be delivered. Resend it or use a different email.';
+            return;
+          }
+          if (['sent', 'delivered'].includes(codeEmail?.status)) {
+            box.textContent = 'Code sent. Check spam if you don’t see it.';
+            return;
+          }
+        } catch (ex) {
+          if (closed || check !== deliveryCheck || !box.isConnected) return;
+          box.textContent = ex.status === 401 ? ex.message : 'Delivery status is unavailable. You can still enter your code.';
+          if (ex.status === 401) return;
+        }
+        poll = setTimeout(tick, 3000);
       };
-      tick(); poll = setInterval(tick, 3000);
+      tick();
     };
-    const save = (v, extra = {}) => { prefs.visitor = { ...(prefs.visitor || {}), ...v, ...extra }; prefs.visitorSkipped = false; savePrefs(); document.dispatchEvent(new CustomEvent('visitor:changed')); };
+    const save = (v, extra = {}) => {
+      prefs.visitor = { ...(prefs.visitor || {}), ...v, ...extra };
+      prefs.visitorSkipped = false;
+      savePrefs();
+      document.dispatchEvent(new CustomEvent('visitor:changed'));
+    };
+    const validate = (form) => {
+      const fields = form.elements;
+      const errors = {};
+      if (step === 'code') {
+        if (!/^[0-9]{6}$/.test(fields.code.value)) errors.code = 'Enter the 6 digits from the email.';
+      } else {
+        for (const name of ['name', 'school', 'email']) {
+          draft[name] = fields[name].value.trim();
+          fields[name].value = draft[name];
+        }
+        draft.optIn = fields.optIn.checked;
+        draft.tomorrow = !!fields.tomorrow?.checked;
+        if (draft.name.length > 60) errors.name = 'Use 60 characters or fewer for your name.';
+        if (draft.school.length > 100) errors.school = 'Use 100 characters or fewer for your school.';
+        if (draft.email.length > 254) errors.email = 'Use 254 characters or fewer for your email address.';
+        else if (!draft.email || fields.email.validity.typeMismatch || !/\.[a-z]{2,}$/i.test(draft.email)) errors.email = 'Enter a valid email address.';
+      }
+      for (const name of (step === 'code' ? ['code'] : ['name', 'school', 'email'])) showError(name, errors[name] || '');
+      const firstInvalid = Object.keys(errors)[0];
+      if (firstInvalid) fields[firstInvalid].focus();
+      return !firstInvalid;
+    };
     wrap.addEventListener('submit', async (e) => {
-      e.preventDefault(); if (busy) return;
-      const f = e.target; err('');
-      if (f.dataset.vis === 'start') {
-        Object.assign(draft, { name: f.name.value.trim(), school: f.school.value.trim(), email: f.email.value.trim(), optIn: f.optIn.checked, tomorrow: !!f.tomorrow?.checked });
-        if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(draft.email)) return err('Please enter a valid email address.');
-        busy = true; f.querySelector('[type=submit]').disabled = true;
-        try {
-          if (visitor()?.id) api('api/visitor/forget', {}).catch(() => {});
+      e.preventDefault();
+      if (closed || busy) return;
+      const form = e.target;
+      showError('request', '');
+      if (!validate(form)) return;
+      busy = true;
+      updateActions();
+      try {
+        if (step === 'email') {
           const r = await api('api/visitor/start', { ...draft, ws: prefs.ws, userId: prefs.role ? me()?.id : '', role: prefs.role || '' }, { timeout: 75000 });
+          if (closed) return;
+          if (visitor()?.id) api('api/visitor/forget', {}).catch(() => {});
           pending = r;
           save({ ...r.visitor, token: r.token, id: r.id, masked: r.masked, wantTomorrow: draft.tomorrow });
           step = r.needsCode ? 'code' : 'done';
-          render(); if (step === 'code') watchCode();
-          if (step === 'done') syncTomorrow();
-        } catch (ex) { err(ex.noServer || ex.offline ? 'The email server is not answering right now, so emails cannot be set up. You can skip and still explore everything.' : ex.message); f.querySelector('[type=submit]').disabled = false; }
+          render();
+          if (step === 'code') {
+            startCooldown();
+            watchCode();
+          } else syncTomorrow();
+        } else {
+          const r = await api('api/visitor/verify', { code: form.elements.code.value });
+          if (closed) return;
+          clearTimeout(poll);
+          clearInterval(cooldown);
+          save(r.visitor);
+          step = 'done';
+          render();
+          syncTomorrow();
+          toast('Email confirmed');
+        }
+      } catch (ex) {
+        if (closed) return;
+        const field = step === 'code' && ex.status === 400 ? form.elements.code
+          : step === 'email' && ex.status === 400 ? form.elements.email : null;
+        showError(field?.name || 'request', requestError(ex));
+        field?.focus();
+      } finally {
         busy = false;
-      } else if (f.dataset.vis === 'verify') {
-        const code = f.code.value.replace(/\D/g, '');
-        if (code.length !== 6) return err('Enter the 6 digits from the email.');
-        busy = true;
-        try { const r = await api('api/visitor/verify', { code }); save(r.visitor); step = 'done'; render(); syncTomorrow(); toast('Email confirmed'); }
-        catch (ex) { err(ex.message); }
-        busy = false;
+        if (!closed) updateActions();
       }
     });
     wrap.addEventListener('click', async (e) => {
-      const b = e.target.closest('[data-vis]'); if (!b || b.tagName === 'FORM') return;
-      const a = b.dataset.vis;
-      if (a === 'skip') { if (first) { prefs.visitorSkipped = true; savePrefs(); } close(null); }
-      else if (a === 'later' || a === 'done') { if (STATIC && first) { prefs.visitorSkipped = true; savePrefs(); } close(visitor()); }
-      else if (a === 'back') { step = 'email'; render(); }
-      else if (a === 'resend') { try { await api('api/visitor/resend', {}); toast('A new code is on its way'); watchCode(); } catch (ex) { err(ex.message); } }
+      const a = e.target.closest('button[data-vis]')?.dataset.vis;
+      if (closed) return;
+      if (a === 'skip') return skip();
+      if (a === 'done') {
+        if (STATIC && first) {
+          prefs.visitorSkipped = true;
+          savePrefs();
+        }
+        return close(visitor());
+      }
+      if (busy) return;
+      if (a === 'back') {
+        clearTimeout(poll);
+        clearInterval(cooldown);
+        step = 'email';
+        render();
+        wrap.querySelector('input[name=email]').focus();
+      } else if (a === 'resend' && Date.now() >= resendAt) {
+        busy = resending = true;
+        updateActions();
+        showError('request', '');
+        try {
+          await api('api/visitor/resend', {});
+          if (closed) return;
+          const code = wrap.querySelector('.code-in');
+          code.value = '';
+          showError('code', '');
+          startCooldown();
+          watchCode();
+          code.focus();
+        } catch (ex) {
+          if (!closed) showError('request', requestError(ex));
+        } finally {
+          busy = resending = false;
+          if (!closed) updateActions();
+        }
+      }
     });
-    wrap.addEventListener('input', (e) => { if (e.target.classList.contains('code-in')) { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); if (e.target.value.length === 6) e.target.form.requestSubmit(); } });
+    wrap.addEventListener('input', ({ target }) => {
+      if (target.tagName !== 'INPUT') return;
+      showError(target.name, '');
+      showError('request', '');
+      if (target.name === 'code') {
+        target.value = target.value.replace(/\D/g, '').slice(0, 6);
+        if (target.value.length === 6 && !busy) target.form.requestSubmit();
+      }
+    });
     render();
   });
 }

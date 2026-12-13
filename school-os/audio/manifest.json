@@ -29,10 +29,7 @@
     "s9": "vo/s9.wav",
     "s10": "vo/s10.wav",
     "s11": "vo/s11.wav",
-    "s12": "vo/s12.wav",
-    "o1": "vo/o1.wav",
-    "o2": "vo/o2.wav",
-    "o3": "vo/o3.wav"
+    "s12": "vo/s12.wav"
   },
   "voiceoverVolume": 1,
   "voiceoverCredit": "Kokoro-82M, voice “Heart” (open-source, Apache-2.0)",
@@ -40,13 +37,10 @@
   "soundtrack": {
     "opening": {
       "src": "soundtrack/opening.m4a",
-      "length": 35.2,
+      "length": 36,
       "card": 10,
       "cues": {
-        "o1": 0.8,
-        "o2": 6.6,
-        "card": 10,
-        "o3": 10.5
+        "card": 10
       }
     },
     "story": {

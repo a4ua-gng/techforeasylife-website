@@ -2,11 +2,8 @@
 // tools/make-voice-free.mjs (or tools/make-audio.mjs) reads them to generate the voice-over clips.
 // Change a line here, run the tool again, and caption and voice stay in step.
 export const NARRATION = {
-  // The TEL Education opening and the "Before you begin" card (o1 over the orbit, o2 on the
-  // punchline, o3 when the card appears).
-  o1: 'From TEL Education, a new way to run a school.',
-  o2: 'School OS. School days that simply work.',
-  o3: 'Before you begin, see the problem with your own eyes. One Monday at a school, seen through a teacher’s eyes. First without School OS. Then the same day, with it.',
+  // The TEL Education opening and the "Before you begin" card have music and sound only, no
+  // voice: the owner asked for the voice-over to start with the story itself.
   s1: 'This is Priya. She teaches Class 7B at Greenfield Valley. It’s Monday, 7:12 in the morning, and her school day has already begun.',
   s2: 'Ninety-six new messages in the staff group before breakfast. One of them matters to her. It scrolls past, and she never sees it.',
   s3: 'Her class was moved to another room overnight. Nobody told her. She finds out at the door of Room 204, just as the bell rings.',
@@ -31,7 +28,7 @@ export const SCENE_BASE = {
   s8: { dur: 10, act: 'after' }, s9: { dur: 10, act: 'after' }, s10: { dur: 9, act: 'after' },
   s11: { dur: 9.5, act: 'after' }, s12: { dur: 6.5, act: 'after' },
 };
-// Seconds into the opening: o1 over the orbit, o2 as TEL Education lands, the card, o3 on the card.
-export const OPENING_CUES = { o1: 0.8, o2: 6.6, card: 10, o3: 10.5 };
+// Seconds into the opening when the "Before you begin" card appears.
+export const OPENING_CUES = { card: 10 };
 // The voice starts this long into each scene, and the scene holds this long after it ends.
 export const VO_LEAD = 0.3, VO_TAIL = 0.9;

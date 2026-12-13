@@ -23,13 +23,14 @@ const TABS = [
 ];
 const THEMES = { lavender: ['Lavender', '#8B76CF'], mint: ['Mint', '#4BAE8A'], peach: ['Peach', '#E0885F'], sky: ['Sky', '#4E8BC9'] };
 const changed = () => document.dispatchEvent(new CustomEvent('prefs:changed'));
-const row = (label, control, help = '') => `<div class="set-row"><div class="set-l"><b>${label}</b>${help ? `<small class="muted">${help}</small>` : ''}</div><div class="set-c">${control}</div></div>`;
-const sw = (id, on_, act, attrs = '') => `<label class="switch"><input type="checkbox" id="${id}" ${on_ ? 'checked' : ''} data-change="${act}" ${attrs}><span class="switch-ui"></span><span class="sr-only">${id}</span></label>`;
+const heading = (title, help) => `<header class="set-head"><h2 class="card-title">${title}</h2><p class="muted">${help}</p></header>`;
+const row = (label, control, help = '') => `<div class="set-row"><div class="set-l"><b>${label}</b>${help ? `<small class="muted">${help}</small>` : ''}</div><div class="set-c field">${control}</div></div>`;
+const sw = (id, label, on_, act, attrs = '') => `<label class="switch"><input type="checkbox" id="${id}" ${on_ ? 'checked' : ''} data-change="${act}" ${attrs}><span class="switch-ui"></span><span class="sr-only">${esc(label)}</span></label>`;
 
 function profileTab() {
   const u = me();
   const people = role() === 'teacher' ? V.all('users').filter((x) => x.role === 'teacher') : role() === 'student_leader' ? V.all('users').filter((x) => x.role === 'student_leader') : V.all('users').filter((x) => x.role === role());
-  return `<section class="card"><div class="profile-head">${avatar(u, 64)}<div><h2>${esc(u.salutation ? u.salutation + ' ' : '')}${esc(u.name)}</h2><p class="muted">${esc(u.title || ROLES[u.role].label)} · ${esc(u.department || '')}</p>${chip(ROLES[role()].label, 'lav')}</div></div>
+  return `<section class="card">${heading('Profile', 'Manage your directory contact details. Changes save automatically.')}<div class="profile-head">${avatar(u, 64)}<div><h3>${esc(u.salutation ? u.salutation + ' ' : '')}${esc(u.name)}</h3><p class="muted">${esc(u.title || ROLES[u.role].label)} · ${esc(u.department || '')}</p>${chip(ROLES[role()].label, 'lav')}</div></div>
     ${row('Phone', `<input type="tel" value="${esc(u.phone || '')}" data-change="set.profile" data-k="phone" aria-label="Phone">`)}
     ${row('Directory email', `<input type="email" value="${esc(u.email || '')}" data-change="set.profile" data-k="email" aria-label="Directory email">`, 'Shown in the staff directory. Briefings go to the address under Notifications.')}
     ${people.length > 1 ? row('Demo: view as', `<select data-change="set.person" aria-label="Person">${people.map((p) => `<option value="${p.id}" ${p.id === u.id ? 'selected' : ''}>${esc(p.name)} · ${esc(p.title || '')}</option>`).join('')}</select>`, 'Explore the same role as a different person, e.g. another teacher with a different timetable.') : ''}
@@ -41,20 +42,20 @@ function notifTab() {
   const lead = ['principal', 'vice_principal'].includes(role());
   const b = mail.badge();
   const fict = p.email && isFictional(p.email);
-  const rowT = (k, label, help) => row(label, `<div class="inline">${sw('np-' + k, p[k]?.on, 'set.np', `data-k="${k}"`)}<input type="time" value="${esc(p[k]?.time || '')}" data-change="set.npTime" data-k="${k}" aria-label="${esc(label)} time" ${p[k]?.on ? '' : 'disabled'}></div>`, help);
-  const rowS = (k, label, help) => row(label, sw('np-' + k, p[k]?.on, 'set.np', `data-k="${k}"`), help);
+  const rowT = (k, label, help) => row(label, `<div class="inline set-schedule">${sw('np-' + k, label, p[k]?.on, 'set.np', `data-k="${k}"`)}<input type="time" value="${esc(p[k]?.time || '')}" data-change="set.npTime" data-k="${k}" aria-label="${esc(label)} time" ${p[k]?.on ? '' : 'disabled'}></div>`, help);
+  const rowS = (k, label, help) => row(label, sw('np-' + k, label, p[k]?.on, 'set.np', `data-k="${k}"`), help);
   return `<section class="card" data-tour="set-email">
-    <h3 class="card-title">Where should School OS email you?</h3>
+    ${heading('Briefing email', 'Choose the address for your briefings, reminders and alerts.')}
     <div class="mode-banner mode-${b.tone}">${icon('mail', 18)}<div><b>${esc(b.label)}</b><br><small>${esc(b.detail || '')}</small></div></div>
-    ${row('Your email address', `<div class="inline"><input type="email" id="np-email" value="${esc(p.email || '')}" placeholder="name@yourschool.org" autocomplete="email" aria-label="Your email address"><button type="button" class="btn btn-primary" data-act="set.saveEmail">${icon('tick', 16)}<span>Save</span></button></div>${fict ? '<small class="warn-text">This is a fictional demo address. Real delivery is blocked for it.</small>' : ''}`, 'Used only for your briefings, reminders and alerts. Stored in this school workspace, never shared.')}
+    ${row('Your email address', `<div class="inline"><input type="email" id="np-email" value="${esc(p.email || '')}" placeholder="name@yourschool.org" autocomplete="email" aria-label="Your email address">${btn('Save email', 'set.saveEmail', { kind: 'primary', ic: 'tick' })}</div>${fict ? '<small class="warn-text">This is a fictional demo address. Real delivery is blocked for it.</small>' : ''}`, 'Saved in this school workspace.')}
     <div class="mini-actions">${btn('Send me a test email', 'set.testEmail', { kind: 'secondary', ic: 'send', attrs: p.email ? '' : 'disabled' })}${btn('Preview my morning briefing', 'set.preview', { kind: 'ghost', ic: 'eye' })}</div>
   </section>
-  <section class="card"><h3 class="card-title">Scheduled emails</h3><p class="muted">Sent automatically by the School OS server at these times (school time zone: ${esc(ws().timezone || '')}). School days only.</p>
+  <section class="card">${heading('Scheduled emails', `Set school-day delivery times in ${esc(ws().timezone || 'the school time zone')}.`)}
     ${rowT('morning', 'Morning briefing', 'Your periods, rooms, room changes, covers, duties, meetings and deadlines for the day.')}
     ${rowT('eod', 'End-of-day summary', 'What was done, what is still pending, and tomorrow at a glance.')}
     ${lead ? rowT('principal', 'Consolidated daily report', 'Whole-school attendance, staff presence, cover, approvals, incidents and syllabus pace.') : ''}
   </section>
-  <section class="card"><h3 class="card-title">Instant emails</h3><p class="muted">Sent the moment something changes. In-app notifications always appear regardless of these settings.</p>
+  <section class="card">${heading('Instant emails', 'Choose what can trigger an email. In-app notifications stay on.')}
     ${rowS('roomChanges', 'Classroom changes', 'When a class you teach moves room.')}
     ${rowS('substitutions', 'Substitution assigned', 'When you are asked to cover a period.')}
     ${rowS('reminders', 'Reminders and deadlines', 'Tasks, marks entry, lesson plans and meetings.')}
@@ -66,18 +67,18 @@ function emailTab() {
   const s = mail.status;
   const b = mail.badge();
   const modes = [
-    ['DEMO (simulated)', 'butter', 'No Resend API key on the server, or EMAIL_DEMO_MODE=true. Every email is rendered, logged and shown in the Outbox exactly as it would be sent, but nothing leaves the building. Safe for presentations.'],
-    ['LIVE via Resend', 'mint', 'The server holds RESEND_API_KEY and sends from your verified domain. Delivery status (sent, delivered, bounced) is tracked per message.'],
+    ['DEMO (simulated)', 'butter', 'Messages are simulated and appear in the Outbox. No email is sent in this mode.'],
+    ['LIVE via Resend', 'mint', 'The server sends real email from a verified school domain. Check the Outbox for delivery status.'],
     ['LIVE (test sender)', 'sky', 'Using Resend’s onboarding@resend.dev test sender. Resend only delivers to the account owner’s own address. Verify a domain before rollout.'],
     ['PAUSED', 'rose', 'The sender domain is not verified in Resend, or the hourly safety limit was reached. Nothing is sent until fixed.'],
   ];
-  return `${visitorCard()}<section class="card"><h3 class="card-title">Delivery mode</h3><div class="mode-banner mode-${b.tone} big">${icon('mail', 22)}<div><b>${esc(b.label)}</b><br><small>${esc(b.detail || '')}</small></div>${btn('Re-check', 'set.recheck', { kind: 'ghost', ic: 'refresh', size: 'sm' })}</div>
+  return `${visitorCard()}<section class="card">${heading('Delivery mode', 'Check whether this workspace can send real email.')}<div class="mode-banner mode-${b.tone} big">${icon('mail', 22)}<div><b>${esc(b.label)}</b><br><small>${esc(b.detail || '')}</small></div>${btn('Check status', 'set.recheck', { kind: 'primary', ic: 'refresh' })}</div>
     ${s.from ? row('Sender', `<code>${esc(s.from)}</code>`) : ''}${s.domain ? row('Domain', `${esc(s.domain)} ${chip(s.domainStatus || 'unknown', s.domainStatus === 'verified' ? 'mint' : 'peach')}`) : ''}${s.hourlyLimit ? row('Safety limit', `${esc(String(s.sentLastHour ?? 0))} / ${esc(String(s.hourlyLimit))} this hour`) : ''}
     <ul class="mode-list">${modes.map(([l, t, d]) => `<li>${chip(l, t)}<span>${esc(d)}</span></li>`).join('')}</ul>
     <p class="callout callout-lav">${icon('lock', 18)}<span><b>API keys never enter the browser.</b> The Resend key lives only in the server’s <code>.env</code> file. This screen cannot read or change it, by design.</span></p></section>
-  <section class="card"><h3 class="card-title">Server access code</h3><p class="muted">If the server administrator set <code>APP_ACCESS_CODE</code>, enter it once on this device.</p>
-    ${row('Access code', `<div class="inline"><input type="password" id="set-code" value="${esc(prefs.accessCode || '')}" autocomplete="off" aria-label="Access code"><button type="button" class="btn btn-secondary" data-act="set.code">Save</button></div>`)}</section>
-  ${can('settings', 'full') ? `<section class="card"><h3 class="card-title">Going live: checklist for the school’s IT person</h3><ol class="steps-list">
+  <section class="card">${heading('Server access code', 'If your school requires an access code, save it on this device.')}
+    ${row('Access code', `<div class="inline"><input type="password" id="set-code" value="${esc(prefs.accessCode || '')}" autocomplete="off" aria-label="Access code">${btn('Save code', 'set.code', { kind: 'primary' })}</div>`)}</section>
+  ${can('settings', 'full') ? `<section class="card">${heading('Live email setup', 'Share these steps with the person who manages your school server.')}<ol class="steps-list">
     <li>Create a Resend account and add the school’s sending domain (e.g. <code>mail.yourschool.org</code>). Add the DNS records Resend shows and wait for <b>Verified</b>.</li>
     <li>On the server, copy <code>.env.example</code> to <code>.env</code> and set <code>RESEND_API_KEY</code> and <code>RESEND_FROM="School OS &lt;briefings@mail.yourschool.org&gt;"</code>.</li>
     <li>Optional: <code>EMAIL_ALLOWED_DOMAINS</code> to restrict recipients during a pilot, and <code>RESEND_WEBHOOK_SECRET</code> for instant delivery updates.</li>
@@ -85,31 +86,31 @@ function emailTab() {
 }
 function a11yTab() {
   const look = prefs.look || 'pastel';
-  return `<section class="card"><h3 class="card-title">Look</h3>
-    ${row('Colour style', `<div class="look-pick" role="radiogroup" aria-label="Look">${[['pastel', 'Pastel colour'], ['white', 'White'], ['black', 'Black']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${look === k}" class="look-sw look-${k} ${look === k ? 'on' : ''}" data-act="app.look" data-v="${k}"><i aria-hidden="true"></i><span>${l}</span></button>`).join('')}</div>`, 'White and Black are the TEL black-and-white looks. Switch any time with the half-circle button in the top bar.')}</section>
-  <section class="card"><h3 class="card-title">Reading and display</h3>
+  return `<section class="card">${heading('Colour style', 'Choose how School OS looks on this device. Changes save automatically.')}
+    ${row('Theme', `<div class="look-pick" role="radiogroup" aria-label="Look">${[['pastel', 'Pastel colour'], ['white', 'White'], ['black', 'Black']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${look === k}" class="look-sw look-${k} ${look === k ? 'on' : ''}" data-act="app.look" data-v="${k}"><i aria-hidden="true"></i><span>${l}</span></button>`).join('')}</div>`, 'White and Black are the TEL black-and-white looks. Switch any time with the half-circle button in the top bar.')}</section>
+  <section class="card">${heading('Reading and display', 'Adjust text, contrast and motion for this device.')}
     ${row('Text size', `<div class="inline"><input type="range" min="0.9" max="1.35" step="0.05" value="${prefs.fontScale}" data-change="set.pref" data-k="fontScale" aria-label="Text size"><b>${Math.round(prefs.fontScale * 100)}%</b></div>`)}
-    ${row('High contrast', sw('a-contrast', prefs.contrast, 'set.pref', 'data-k="contrast"'), 'Darker text and stronger borders.')}
-    ${row('Reduce motion', sw('a-motion', prefs.reduceMotion, 'set.pref', 'data-k="reduceMotion"'), 'Turns off animations and the cinematic intro movement.')}
-    ${row('Dyslexia-friendly text', sw('a-dys', prefs.dyslexia, 'set.pref', 'data-k="dyslexia"'), 'Wider letter and line spacing.')}
-    ${row('Simple mode', sw('a-easy', prefs.easyMode, 'set.pref', 'data-k="easyMode"'), 'Shows only the modules you use most, with larger buttons. Recommended for teachers new to School OS.')}
-  </section><section class="card"><h3 class="card-title">Sound and captions</h3>
-    ${row('Story and tutorial audio', sw('a-audio', prefs.audio, 'set.pref', 'data-k="audio"'))}
-    ${row('Captions', sw('a-cc', prefs.captions, 'set.pref', 'data-k="captions"'))}</section>`;
+    ${row('High contrast', sw('a-contrast', 'High contrast', prefs.contrast, 'set.pref', 'data-k="contrast"'), 'Darker text and stronger borders.')}
+    ${row('Reduce motion', sw('a-motion', 'Reduce motion', prefs.reduceMotion, 'set.pref', 'data-k="reduceMotion"'), 'Turns off animations and the cinematic intro movement.')}
+    ${row('Dyslexia-friendly text', sw('a-dys', 'Dyslexia-friendly text', prefs.dyslexia, 'set.pref', 'data-k="dyslexia"'), 'Wider letter and line spacing.')}
+    ${row('Simple mode', sw('a-easy', 'Simple mode', prefs.easyMode, 'set.pref', 'data-k="easyMode"'), 'Shows only the modules you use most, with larger buttons. Recommended for teachers new to School OS.')}
+  </section><section class="card">${heading('Sound and captions', 'Choose how the story and tutorial play on this device.')}
+    ${row('Story and tutorial audio', sw('a-audio', 'Story and tutorial audio', prefs.audio, 'set.pref', 'data-k="audio"'))}
+    ${row('Captions', sw('a-cc', 'Captions', prefs.captions, 'set.pref', 'data-k="captions"'))}</section>`;
 }
 function onboardTab() {
   const done = Object.keys(prefs.tutorialDone || {}).filter((k) => prefs.tutorialDone[k]);
-  return `<section class="card onboard-card"><div class="onboard-art">${icon('play', 30)}</div><div><h3>The story of School OS</h3><p class="muted">A two-minute animated introduction: a school day without School OS, and with it.</p>${btn('Play the story', 'set.story', { kind: 'primary', ic: 'play' })}</div></section>
-  <section class="card onboard-card"><div class="onboard-art">${icon('zap', 30)}</div><div><h3>Guided tutorial: ${esc(ROLES[role()].label)}</h3><p class="muted">Step-by-step missions that highlight exactly where to click. Completed: ${done.length ? done.map((k) => esc(ROLES[k]?.label || k)).join(', ') : 'none yet'}.</p><div class="mini-actions">${btn('Start tutorial', 'set.tour', { kind: 'primary', ic: 'zap' })}${btn('Reset progress', 'set.resetTour', { kind: 'ghost' })}</div></div></section>`;
+  return `<section class="card onboard-card"><div class="onboard-art">${icon('play', 30)}</div><div>${heading('The story of School OS', 'Watch a two-minute introduction to a school day with School OS.')}${btn('Play the story', 'set.story', { kind: 'primary', ic: 'play' })}</div></section>
+  <section class="card onboard-card"><div class="onboard-art">${icon('zap', 30)}</div><div>${heading(`Guided tutorial for ${esc(ROLES[role()].label)}`, "Follow step-by-step instructions for your role.")}<p class="muted">Completed roles: ${done.length ? done.map((k) => esc(ROLES[k]?.label || k)).join(', ') : 'none yet'}.</p><div class="mini-actions">${btn('Start tutorial', 'set.tour', { kind: 'primary', ic: 'zap' })}${btn('Reset progress', 'set.resetTour', { kind: 'ghost' })}</div></div></section>`;
 }
 function schoolTab() {
   const w = ws();
   const f = (k, label, type = 'text', help = '') => row(label, `<input type="${type}" value="${esc(w[k] || '')}" data-change="set.ws" data-k="${k}" aria-label="${esc(label)}">`, help);
-  return `<section class="card"><h3 class="card-title">School identity</h3>
+  return `<section class="card">${heading('School identity', 'Set the school name, contact details and branding. Changes save automatically.')}
     ${f('schoolName', 'School name')}${f('shortName', 'Short name')}${f('motto', 'Motto')}${f('address', 'Address')}${f('phone', 'Office phone', 'tel')}
-    ${row('Logo', `<div class="inline">${w.logo ? `<img src="${esc(w.logo)}" alt="" class="logo-prev">` : `<span class="logo-prev tel-mark" aria-hidden="true"></span>`}<label class="btn btn-secondary">${icon('upload', 16)}<span>Upload</span><input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden data-change="set.logo"></label>${w.logo ? btn('Use TEL Education logo', 'set.noLogo', { kind: 'ghost', size: 'sm' }) : ''}</div>`, 'Shown in the sidebar, PDFs and emails. PNG or SVG with a transparent background works best.')}
+    ${row('Logo', `<div class="inline">${w.logo ? `<img src="${esc(w.logo)}" alt="" class="logo-prev">` : `<span class="logo-prev tel-mark" aria-hidden="true"></span>`}<label class="btn btn-secondary set-file">${icon('upload', 16)}<span>Upload</span><input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-label="Upload school logo" data-change="set.logo"></label>${w.logo ? btn('Use TEL Education logo', 'set.noLogo', { kind: 'ghost', size: 'sm' }) : ''}</div>`, 'Shown in the sidebar, PDFs and emails. PNG or SVG with a transparent background works best.')}
     ${row('Accent colour', `<div class="theme-pick">${Object.entries(THEMES).map(([k, [l, c]]) => `<button type="button" class="theme-sw ${(w.theme || 'lavender') === k ? 'on' : ''}" style="--c:${c}" data-act="set.theme" data-t="${k}" aria-label="${l}" aria-pressed="${(w.theme || 'lavender') === k}"><i></i>${l}</button>`).join('')}</div>`)}
-  </section><section class="card"><h3 class="card-title">Academic session</h3>
+  </section><section class="card">${heading('Academic session', 'Set the school calendar dates and local time zone.')}
     ${f('session', 'Session label', 'text', 'e.g. 2027–28')}${f('sessionStart', 'Session starts', 'date')}${f('sessionEnd', 'Session ends', 'date')}
     ${row('Time zone', `<select data-change="set.ws" data-k="timezone" aria-label="Time zone">${['Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Asia/Kathmandu', 'Asia/Dhaka', 'Europe/London', 'Africa/Nairobi', 'America/New_York'].map((z) => `<option ${z === w.timezone ? 'selected' : ''}>${z}</option>`).join('')}</select>`, 'Used for scheduled briefings.')}
   </section>`;
@@ -117,8 +118,9 @@ function schoolTab() {
 function permTab() {
   const ov = V.get('settings', 'permissions')?.overrides || {};
   const groups = [...new Set(MODULES.map((m) => m.group))];
-  return `<section class="card"><div class="card-head"><div><h3 class="card-title">Who can do what</h3><p class="muted">View: read only · Own: create and manage their own records · Edit: manage everyone’s · Full: edit, delete, approve and configure. Changes apply immediately for everyone in this school.</p></div>${btn('Restore defaults', 'set.permReset', { kind: 'ghost', ic: 'refresh' })}</div>
-  <div class="table-wrap"><table class="tbl perm-grid"><thead><tr><th>Module</th>${ROLE_ORDER.map((r) => `<th>${esc(ROLES[r].label)}</th>`).join('')}</tr></thead><tbody>
+  return `<section class="card"><div class="card-head">${heading('Roles and permissions', 'Choose what each role can do. Changes apply immediately across this workspace.')}${btn('Restore defaults', 'set.permReset', { kind: 'ghost', ic: 'refresh' })}</div>
+  <p class="muted">View allows reading. Own allows managing your own records. Edit allows managing all records. Full adds deletion, approval and configuration.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Permissions by role"><table class="tbl perm-grid"><thead><tr><th>Module</th>${ROLE_ORDER.map((r) => `<th>${esc(ROLES[r].label)}</th>`).join('')}</tr></thead><tbody>
   ${groups.map((g) => `<tr class="grp"><th colspan="${ROLE_ORDER.length + 1}">${esc(g)}</th></tr>${MODULES.filter((m) => m.group === g).map((m) => `<tr><th>${esc(m.title)}</th>${ROLE_ORDER.map((r) => { const lv = permLevel(ov, r, m.id); const locked = (m.id === 'settings' || m.id === 'dashboard') && r === 'principal'; return `<td><select class="perm ${ov[m.id]?.[r] ? 'changed' : ''} lv-${lv}" data-change="set.perm" data-m="${m.id}" data-r="${r}" ${locked ? 'disabled' : ''} aria-label="${esc(m.title)} for ${esc(ROLES[r].label)}">${LEVELS.map((l) => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}</select></td>`; }).join('')}</tr>`).join('')}`).join('')}
   </tbody></table></div></section>`;
 }
@@ -126,16 +128,16 @@ function dataTab() {
   const s = syncStatus();
   let bytes = 0;
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('schoolos:')) bytes += (localStorage.getItem(k) || '').length * 2; } } catch { /* ignore */ }
-  return `<section class="card"><h3 class="card-title">Sync</h3><div class="mode-banner mode-${s.tone === 'ok' ? 'mint' : s.tone === 'offline' ? 'gray' : s.tone === 'warn' ? 'peach' : s.tone === 'local' ? 'butter' : 'sky'} big">${icon(s.tone === 'offline' ? 'cloudOff' : 'cloud', 22)}<div><b>${esc(s.label)}</b><br><small>${esc(s.detail || '')}</small></div>${btn('Sync now', 'set.sync', { kind: 'ghost', ic: 'refresh', size: 'sm' })}</div>
-    <p class="muted">Everything you do is saved on this device first, so School OS keeps working without internet. Changes upload automatically when the connection returns; if two people edit the same record, the most recent change wins and both are kept in the audit log.</p>
+  return `<section class="card">${heading('Sync', 'Changes save on this device first and upload when the server is available.')}<div class="mode-banner mode-${s.tone === 'ok' ? 'mint' : s.tone === 'offline' ? 'gray' : s.tone === 'warn' ? 'peach' : s.tone === 'local' ? 'butter' : 'sky'} big">${icon(s.tone === 'offline' ? 'cloudOff' : 'cloud', 22)}<div><b>${esc(s.label)}</b><br><small>${esc(s.detail || '')}</small></div>${btn('Sync now', 'set.sync', { kind: 'primary', ic: 'refresh' })}</div>
+    <p class="muted">If two people edit the same record, the latest change takes effect. Both edits are kept in the audit log.</p>
     ${row('Changes waiting to upload', `<b>${state.outbox.length}</b>`)}${row('Stored on this device', `<b>${(bytes / 1048576).toFixed(1)} MB</b>`)}</section>
-  <section class="card"><h3 class="card-title">Backup</h3>${row('Download a full backup', btn('Export backup (.json)', 'set.export', { ic: 'download' }), 'Includes every record in this workspace. Keep it somewhere safe: it contains student data.')}
-    ${can('settings', 'full') ? row('Restore from backup', `<label class="btn btn-secondary">${icon('upload', 16)}<span>Import backup…</span><input type="file" accept="application/json,.json" hidden data-change="set.import"></label>`, 'Replaces the data in this workspace.') : ''}</section>
-  ${can('settings', 'full') && ws().demo ? `<section class="card danger-zone"><h3 class="card-title">Demo data</h3>${row('Reset demo school', btn('Reset to fresh demo data', 'set.reset', { kind: 'danger', ic: 'refresh' }), 'Restores Greenfield Valley Public School to its original fictional data. Your changes in this demo are discarded.')}</section>` : ''}`;
+  <section class="card">${heading('Backup', 'Download a copy of this workspace or restore it from a saved backup.')}${row('Download a full backup', btn('Export backup (.json)', 'set.export', { kind: 'primary', ic: 'download' }), 'Includes every record in this workspace. Keep it somewhere safe: it contains student data.')}
+    ${can('settings', 'full') ? row('Restore from backup', `<label class="btn btn-secondary set-file">${icon('upload', 16)}<span>Import backup…</span><input type="file" accept="application/json,.json" aria-label="Import backup" data-change="set.import"></label>`, 'Replaces the data in this workspace.') : ''}</section>
+  ${can('settings', 'full') && ws().demo ? `<section class="card danger-zone">${heading('Reset demo data', 'Restore the original fictional school data and discard changes in this demo workspace.')}${btn('Reset to fresh demo data', 'set.reset', { kind: 'danger', ic: 'refresh' })}</section>` : ''}`;
 }
 function wsTab() {
   const list = workspaces();
-  return `<section class="card"><div class="card-head"><div><h3 class="card-title">School workspaces</h3><p class="muted">Each school (or each pilot) has its own separate workspace: data, branding, people and permissions never mix.</p></div>${btn('New workspace', 'set.newWs', { kind: 'primary', ic: 'plus' })}</div>
+  return `<section class="card"><div class="card-head"><div>${heading('School workspaces', 'Each workspace keeps its own data, branding, people and permissions.')}</div>${btn('New workspace', 'set.newWs', { kind: 'primary', ic: 'plus' })}</div>
   <ul class="ws-list">${list.map((w) => `<li class="${w.id === prefs.ws ? 'on' : ''}"><span class="ws-ic">${icon('layers', 18)}</span><div><b>${esc(w.name)}</b><br><small class="muted">ID: ${esc(w.id)}${w.id === prefs.ws ? ' · current' : ''}</small></div><div class="mini-actions">${w.id !== prefs.ws ? btn('Open', 'set.openWs', { kind: 'soft', size: 'sm', attrs: `data-id="${esc(w.id)}"` }) : chip('Open now', 'mint')}${btn('Rename', 'set.renameWs', { kind: 'ghost', size: 'sm', attrs: `data-id="${esc(w.id)}"` })}</div></li>`).join('')}</ul></section>`;
 }
 
@@ -145,7 +147,7 @@ register('settings', {
     const tabs = TABS.filter((t) => t[3]());
     if (!tabs.some((t) => t[0] === st.tab)) st.tab = 'profile';
     const body = { profile: profileTab, notifications: notifTab, email: emailTab, accessibility: a11yTab, onboarding: onboardTab, school: schoolTab, permissions: permTab, data: dataTab, workspaces: wsTab }[st.tab]();
-    return `<div class="page-head"><div><h1>Settings</h1><p>Personal preferences apply to this device. School settings apply to everyone in ${esc(ws().schoolName || 'this school')}.</p></div></div>
+    return `<div class="page-head"><div><h1>Settings</h1><p>Display preferences apply to this device. School-wide settings apply to everyone in ${esc(ws().schoolName || 'this school')}.</p></div></div>
     <div class="settings"><nav class="set-nav" aria-label="Settings sections">${tabs.map(([k, l, ic]) => `<button type="button" class="set-tab ${st.tab === k ? 'on' : ''}" data-act="set.tab" data-t="${k}" aria-current="${st.tab === k}">${icon(ic, 17)}<span>${esc(l)}</span></button>`).join('')}</nav><div class="set-body">${body}</div></div>`;
   },
 });
@@ -159,11 +161,11 @@ on('set', {
     if (v && !validEmail(v)) return toast('That does not look like an email address.', { tone: 'error' });
     const u = me(); const p = V.get('notifPrefs', u.id) || { id: u.id };
     put('notifPrefs', { ...p, email: v }, v ? 'Updated briefing email address' : 'Removed briefing email address');
-    toast(v ? (isFictional(v) ? 'Saved. This is a demo address, so delivery will be simulated.' : 'Saved. Briefings will go to this address.') : 'Email removed');
+    toast(v ? (isFictional(v) ? 'Saved. This fictional address cannot receive real email.' : 'Briefing address saved.') : 'Email removed');
     document.dispatchEvent(new CustomEvent('tour:done', { detail: 'set-email' }));
   },
   np: (el) => { const u = me(); const p = V.get('notifPrefs', u.id) || { id: u.id }; put('notifPrefs', { ...p, [el.dataset.k]: { ...(p[el.dataset.k] || {}), on: el.checked } }, false); toast(el.checked ? 'Turned on' : 'Turned off'); },
-  npTime: (el) => { const u = me(); const p = V.get('notifPrefs', u.id); put('notifPrefs', { ...p, [el.dataset.k]: { ...(p[el.dataset.k] || {}), time: el.value } }, false); toast(`Will send at ${el.value}`); },
+  npTime: (el) => { const u = me(); const p = V.get('notifPrefs', u.id); put('notifPrefs', { ...p, [el.dataset.k]: { ...(p[el.dataset.k] || {}), time: el.value } }, false); toast(`Schedule saved for ${el.value}`); },
   testEmail: async () => {
     const p = V.get('notifPrefs', me().id);
     if (!p?.email) return toast('Save an email address first.', { tone: 'warn' });
@@ -177,7 +179,7 @@ on('set', {
   pref: (el) => { const k = el.dataset.k; prefs[k] = el.type === 'checkbox' ? el.checked : Number(el.value); savePrefs(); changed(); nav.refresh(); },
   story: () => document.dispatchEvent(new CustomEvent('story:play')),
   tour: () => document.dispatchEvent(new CustomEvent('tour:start', { detail: { force: true } })),
-  resetTour: () => { prefs.tutorialDone = {}; savePrefs(); toast('Tutorial progress reset'); nav.refresh(); },
+  resetTour: async () => { if (!(await confirm('Clear completed tutorial progress for all roles on this device?', { danger: true, okLabel: 'Reset progress' }))) return; prefs.tutorialDone = {}; savePrefs(); toast('Tutorial progress reset'); nav.refresh(); },
   ws: (el) => { const w = ws(); put('settings', { ...w, [el.dataset.k]: el.value.trim() }, `School settings: ${el.dataset.k} updated`); changed(); toast('Saved for everyone'); },
   theme: (el) => { put('settings', { ...ws(), theme: el.dataset.t }, `School theme set to ${el.dataset.t}`); changed(); nav.refresh(); },
   logo: (el) => {

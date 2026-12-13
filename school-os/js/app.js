@@ -19,7 +19,7 @@ import './modules/settings.js';
 import { mail } from './modules/email.js';
 import { playStory } from './story.js';
 import { visitorPass, syncTomorrow, openGuide } from './visitor.js';
-import { startTour, tourActive } from './tutorial.js';
+import { startTour, stopTour, tourActive, openContact } from './tutorial.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const ESSENTIALS = {
@@ -130,7 +130,7 @@ function renderSidebar() {
       ${groups.map((g) => `<div class="nav-group"><span class="nav-h">${esc(g)}</span>${rest.filter((m) => m.group === g).map(navItem).join('')}</div>`).join('')}
       ${simple ? '</details>' : ''}
     </nav>
-    <div class="side-foot"><button type="button" class="side-link" data-act="app.tour">${icon('zap', 16)}<span>Guided tutorial</span></button><button type="button" class="side-link" data-act="app.story">${icon('play', 16)}<span>Watch the story</span></button></div>`;
+    <div class="side-foot"><button type="button" class="side-cta" data-act="app.contact">${icon('award', 16)}<span>Bring School OS to your school</span></button><button type="button" class="side-link" data-act="app.tour">${icon('zap', 16)}<span>Guided tour</span></button><button type="button" class="side-link" data-act="app.story">${icon('play', 16)}<span>Watch the story</span></button></div>`;
 }
 function renderTopbar() {
   const s = syncStatus();
@@ -142,10 +142,10 @@ function renderTopbar() {
     <span class="grow"></span>
     <button type="button" class="pill pill-${s.tone}" data-act="app.go" data-to="#/settings/data" data-tip="${esc(s.detail || '')}" aria-label="Sync status: ${esc(s.label)}">${icon(s.tone === 'offline' ? 'cloudOff' : s.tone === 'sync' ? 'refresh' : 'cloud', 15, s.tone === 'sync' ? 'spin' : '')}<span>${esc(s.label)}</span></button>
     <button type="button" class="pill pill-mail tone-${b.tone}" data-act="app.go" data-to="#/settings/email" data-tip="${esc(b.detail || '')}" data-tour="email-mode">${icon('mail', 15)}<span>${esc(b.label.replace('Email: ', ''))}</span></button>
-    <button type="button" class="role-pill" data-act="app.rolePick" style="--rc:${ROLES[role()].color}" aria-label="Demo role: ${esc(ROLES[role()].label)}. Switch role"><i></i><span>${esc(ROLES[role()].label)}</span>${icon('chevronDown', 14)}</button>
+    <button type="button" class="role-pill" data-act="app.rolePick" data-tour="role-switch" style="--rc:${ROLES[role()].color}" aria-label="Demo role: ${esc(ROLES[role()].label)}. Switch role"><i></i><span>${esc(ROLES[role()].label)}</span>${icon('chevronDown', 14)}</button>
     <button type="button" class="icon-btn bell ${unread ? 'has' : ''}" data-act="app.notes" aria-label="Notifications, ${unread} unread" data-tour="bell">${icon('bell')}${unread ? `<b class="bell-n">${unread > 99 ? '99+' : unread}</b>` : ''}</button>
-    <button type="button" class="icon-btn look-btn" data-act="app.look" aria-label="Change look: now ${esc(LOOKS[prefs.look] || LOOKS.pastel)}" data-tip="Look: ${esc(LOOKS[prefs.look] || LOOKS.pastel)}. Click for ${esc(LOOKS[Object.keys(LOOKS)[(Object.keys(LOOKS).indexOf(prefs.look || 'pastel') + 1) % 3]])}">${icon('contrast')}</button>
-    <button type="button" class="icon-btn" data-act="app.help" aria-label="Help">${icon('help')}</button>`;
+    <button type="button" class="icon-btn look-btn" data-act="app.look" data-tour="look" aria-label="Change look: now ${esc(LOOKS[prefs.look] || LOOKS.pastel)}" data-tip="Look: ${esc(LOOKS[prefs.look] || LOOKS.pastel)}. Click for ${esc(LOOKS[Object.keys(LOOKS)[(Object.keys(LOOKS).indexOf(prefs.look || 'pastel') + 1) % 3]])}">${icon('contrast')}</button>
+    <button type="button" class="icon-btn" data-act="app.help" data-tour="help" aria-label="Help">${icon('help')}</button>`;
 }
 function renderBanner() {
   const act = V.all('emergencies').filter((e) => e.active).sort((a, b) => b.at - a.at);
@@ -302,6 +302,7 @@ on('app', {
   story: () => replayStory(),
   look: (el) => { const order = Object.keys(LOOKS); setLook(el.dataset.v || order[(order.indexOf(prefs.look || 'pastel') + 1) % order.length]); },
   help: () => openHelp(),
+  contact: () => openContact(),
   student: (el) => studentDrawer(el.dataset.sid),
 });
 document.addEventListener('click', (e) => { if (e.target.closest('#sidebar a.nav-item')) closeNav(); });
@@ -402,10 +403,11 @@ function openHelp() {
     title: 'Help', size: 'md',
     body: `<div class="help-grid">
       <button type="button" class="qtile tone-butter" data-act="vis.guide">${icon('info', 24)}<span>How this demo works</span></button>
-      <button type="button" class="qtile tone-lav" data-act="app.tour">${icon('zap', 24)}<span>Guided tutorial for ${esc(ROLES[role()].label)}</span></button>
+      <button type="button" class="qtile tone-lav" data-act="app.tour">${icon('zap', 24)}<span>Guided tour for ${esc(ROLES[role()].label)}</span></button>
       <button type="button" class="qtile tone-mint" data-act="app.story">${icon('play', 24)}<span>Watch the story again</span></button>
       <button type="button" class="qtile tone-sky" data-act="app.rolePick">${icon('userSwap', 24)}<span>Explore another role</span></button>
-      <button type="button" class="qtile tone-peach" data-act="app.go" data-to="#/settings/accessibility">${icon('type', 24)}<span>Text size and accessibility</span></button></div>
+      <button type="button" class="qtile tone-peach" data-act="app.go" data-to="#/settings/accessibility">${icon('type', 24)}<span>Text size and accessibility</span></button>
+      <button type="button" class="qtile tone-butter help-cta" data-act="app.contact">${icon('award', 24)}<span>Bring School OS to your school</span></button></div>
       <h4>Keyboard shortcuts</h4><div class="kv"><span><kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>/</kbd></span><b>Search everything</b><span><kbd>Esc</kbd></span><b>Close a window</b><span><kbd>Enter</kbd> in marks entry</span><b>Next student</b><span><kbd>Enter</kbd> in messages</span><b>Send</b></div>
       <h4>Good to know</h4><ul class="plain"><li>Everything saves automatically on this device, even offline.</li><li>Every change is recorded in the Audit Log with who and when.</li><li>Email shows <b>DEMO</b> when nothing is really sent, and <b>LIVE</b> only when the school’s server is connected to Resend.</li><li>All people, students and records in this demo are fictional.</li></ul>`,
     onMount: (el, close) => el.addEventListener('click', (e) => { if (e.target.closest('[data-act]')) setTimeout(close, 0); }),
@@ -433,6 +435,7 @@ function rolePicker(first) {
 }
 function enterRole(r) {
   const changedRole = prefs.role !== r;
+  if (changedRole && tourActive()) stopTour();
   prefs.role = r; savePrefs();
   if (changedRole) resetViewState();
   if (!$('#main')) mountShell();
@@ -509,6 +512,7 @@ window.addEventListener('online', () => { renderBanner(); mail.flush?.(); });
 window.addEventListener('offline', renderBanner);
 document.addEventListener('story:play', replayStory);
 document.addEventListener('tour:start', (e) => startTour({ force: true, ...(e.detail || {}) }));
+document.addEventListener('app:switchRole', (e) => { const r = e.detail; if (!ROLES[r]) return; closeAllOverlays(); enterRole(r); setTimeout(() => startTour({ role: r, force: true }), 750); });
 setInterval(() => { if ($('#main') && ['dashboard', 'myday', 'checkins'].includes(nav.current) && !typing() && !document.querySelector('.modal-wrap, .drawer-wrap') && !tourActive()) renderMain(true); }, 60000);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 boot().catch((e) => { console.error(e); document.getElementById('app').innerHTML = `<div class="fatal"><h1>School OS could not start</h1><p>${esc(e.message)}</p><a href="./">Try again</a></div>`; });
