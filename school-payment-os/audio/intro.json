@@ -1,0 +1,105 @@
+{
+  "src": "intro.m4a",
+  "length": 100,
+  "opening": 7.5,
+  "scenes": [
+    {
+      "id": "s1",
+      "start": 7.5,
+      "end": 15.5,
+      "act": "before",
+      "voiceStart": 0.35,
+      "voiceEnd": 6.464
+    },
+    {
+      "id": "s2",
+      "start": 15.5,
+      "end": 23.5,
+      "act": "before",
+      "voiceStart": 0.35,
+      "voiceEnd": 6.145
+    },
+    {
+      "id": "s3",
+      "start": 23.5,
+      "end": 30.5,
+      "act": "before",
+      "voiceStart": 0.35,
+      "voiceEnd": 4.754
+    },
+    {
+      "id": "s4",
+      "start": 30.5,
+      "end": 37.5,
+      "act": "before",
+      "voiceStart": 0.35,
+      "voiceEnd": 4.383
+    },
+    {
+      "id": "s5",
+      "start": 37.5,
+      "end": 43,
+      "act": "turn",
+      "voiceStart": 0.35,
+      "voiceEnd": 4.137
+    },
+    {
+      "id": "s6",
+      "start": 43,
+      "end": 49.5,
+      "act": "after",
+      "voiceStart": 0.35,
+      "voiceEnd": 2.794
+    },
+    {
+      "id": "s7",
+      "start": 49.5,
+      "end": 58.5,
+      "act": "after",
+      "voiceStart": 0.35,
+      "voiceEnd": 6.757
+    },
+    {
+      "id": "s8",
+      "start": 58.5,
+      "end": 67.5,
+      "act": "after",
+      "voiceStart": 0.35,
+      "voiceEnd": 5.221
+    },
+    {
+      "id": "s9",
+      "start": 67.5,
+      "end": 75.5,
+      "act": "after",
+      "voiceStart": 0.35,
+      "voiceEnd": 5.669
+    },
+    {
+      "id": "s10",
+      "start": 75.5,
+      "end": 83.5,
+      "act": "after",
+      "voiceStart": 0.35,
+      "voiceEnd": 4.639
+    },
+    {
+      "id": "s11",
+      "start": 83.5,
+      "end": 91.5,
+      "act": "after",
+      "voiceStart": 0.35,
+      "voiceEnd": 5.229
+    },
+    {
+      "id": "s12",
+      "start": 91.5,
+      "end": 98.5,
+      "act": "after",
+      "voiceStart": 0.35,
+      "voiceEnd": 4.3
+    }
+  ],
+  "credit": "Music: “Investigations” and “Wallpaper” by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (creativecommons.org/licenses/by/4.0).",
+  "voiceCredit": "Voice: Kokoro-82M, “Heart” (open source, Apache-2.0)."
+}
