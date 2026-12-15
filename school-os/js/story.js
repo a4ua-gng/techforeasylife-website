@@ -295,7 +295,8 @@ const openingHTML = (total) => `<div class="st-open" id="st-open">
     ${TEL_MARK}
     <small class="op-k">School OS · TEL Education</small>
     <button type="button" class="st-begin" data-s="gate">${icon('volume', 22)}<span>Start with sound</span></button>
-    <p class="op-gate-note">This presentation has music and a voice-over. Turn your volume up.</p>
+    <button type="button" class="st-link" data-s="skip">Go straight to School OS</button>
+    <p class="op-gate-note">You can replay the introduction from the menu anytime.</p>
   </div>
   <div class="op-splash" id="op-splash" aria-hidden="true">
     <div class="op-stars"></div>
@@ -702,7 +703,9 @@ export function playStory({ school = '', first = false, startAt = '' } = {}) {
     const begin = () => { audio(); clearInterval(opFade); stO?.pause(); gate.hidden = true; openTimers.forEach(clearTimeout); open.classList.add('gone'); root.classList.remove('opening'); root.classList.add('running'); show(Math.max(0, SCENES.findIndex((x) => x.id === startAt))); play(); };
     const keys = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); return; }
-      if (!gate.hidden) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unlockAndOpen(); } return; }
+      if (!gate.hidden) {
+        if (gate.contains(e.target) && e.target.closest('button')) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unlockAndOpen(); } return; }
       if (root.classList.contains('opening') && card.hidden && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showCard(); return; }
       if (e.key === ' ' && root.classList.contains('running') && !e.target.closest('button')) { e.preventDefault(); playing ? pause() : play(); }
       else if (e.key === 'ArrowRight' && root.classList.contains('running') && idx < SCENES.length - 1) { e.preventDefault(); show(idx + 1); }

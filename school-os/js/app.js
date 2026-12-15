@@ -17,9 +17,9 @@ import './modules/reports.js';
 import './modules/dashboard.js?v=17';
 import './modules/settings.js';
 import { mail } from './modules/email.js';
-import { playStory } from './story.js';
+import { playStory } from './story.js?v=18';
 import { visitorPass, syncTomorrow, openGuide } from './visitor.js';
-import { startTour, stopTour, tourActive, openContact } from './tutorial.js';
+import { startTour, stopTour, tourActive, openContact } from './tutorial.js?v=18';
 
 const $ = (s, r = document) => r.querySelector(s);
 const ESSENTIALS = {

@@ -5,7 +5,7 @@
 import { prefs, savePrefs, me, role, ROLES, STATIC } from './store.js';
 import { nav, vs } from './registry.js';
 import { icon, esc, toast, modal } from './ui.js';
-import { SFX, storyActive } from './story.js';
+import { SFX, storyActive } from './story.js?v=18';
 
 const GUIDE = 'Tara';
 export const SALES = {

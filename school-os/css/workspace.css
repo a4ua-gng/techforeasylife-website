@@ -109,3 +109,11 @@
 .day-preview .next-school-date { grid-column:1/-1; color:var(--acc-700); font-size:.9rem; }
 .day-preview .day-slot { align-self:start; }
 @media (prefers-reduced-motion:reduce) { .day-preview .progress span { transition:none; } }
+
+.op-gate { overflow:auto; justify-content:safe center; }
+.op-gate .st-link { color:#fff; min-height:44px; padding:8px 16px; font-size:1rem; }
+.op-gate .st-link:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+@media (max-height:480px) {
+  .op-gate { gap:8px; padding:12px; }
+  .op-gate .op-mark { width:112px; }
+}

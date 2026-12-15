@@ -1,11 +1,11 @@
 // School OS service worker: keeps the app shell available offline.
 // Data is stored by the app itself (local-first); API calls are never cached here.
-const CACHE = 'schoolos-shell-v17';
+const CACHE = 'schoolos-shell-v18';
 // Paths are relative to this file, so the app also works from a subfolder (e.g. /school-os/).
 const BASE = new URL('./', self.location).pathname;
 const SHELL = [
-  './', 'index.html', 'css/app.css?v=17', 'css/story.css', 'css/workspace.css?v=17', 'manifest.webmanifest', 'assets/tel-logo.webp', 'assets/temark-te.png', 'assets/icon.svg',
-  'js/polyfills.js', 'js/app.js?v=17', 'js/store.js', 'js/ui.js', 'js/registry.js', 'js/seed.js', 'js/pdf.js', 'js/charts.js', 'js/story.js', 'js/tutorial.js', 'js/visitor.js',
+  './', 'index.html', 'css/app.css?v=17', 'css/story.css', 'css/workspace.css?v=18', 'manifest.webmanifest', 'assets/tel-logo.webp', 'assets/temark-te.png', 'assets/icon.svg',
+  'js/polyfills.js', 'js/app.js?v=18', 'js/store.js', 'js/ui.js', 'js/registry.js', 'js/seed.js', 'js/pdf.js', 'js/charts.js', 'js/story.js?v=18', 'js/tutorial.js?v=18', 'js/visitor.js',
   'js/shared/core.js', 'js/shared/briefings.js', 'js/shared/narration.js',
   'js/modules/registers.js', 'js/modules/ops.js?v=17', 'js/modules/attendance.js', 'js/modules/exbooks.js', 'js/modules/academics.js',
   'js/modules/comms.js', 'js/modules/reports.js', 'js/modules/dashboard.js?v=17', 'js/modules/settings.js', 'js/modules/email.js',
