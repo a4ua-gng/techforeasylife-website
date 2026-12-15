@@ -1059,3 +1059,19 @@ html { overflow-x: hidden; } /* on html only: hidden on body would break the sti
   .topbar :is(.pill, .pill-mail, .role-pill) { min-width: 40px; min-height: 40px; justify-content: center; }
   .hero::before { right: -190px; bottom: 22%; }
 }
+
+/* Dashboard schedule and register shortcuts */
+.day-preview, .register-links { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.day-preview .day-slot { flex: 1 1 210px; min-width: 0; display: grid; gap: 4px; border-inline-start: 3px solid var(--acc-500); padding-inline-start: 13px; overflow-wrap: anywhere; }
+.day-preview .day-slot + .day-slot { border-color: var(--line); }
+.day-slot small { font-weight: 700; color: var(--acc-700); }
+.day-slot span { color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
+.register-queue .card-head { flex-wrap: wrap; margin-bottom: 10px; }
+.register-links { margin-top: 14px; gap: 8px; }
+.register-links .btn { min-height: 40px; }
+@media (max-width: 560px) {
+  .day-preview > * { width: 100%; }
+  .register-links .btn { flex: 1 1 105px; min-height: 44px; }
+}
+.day-preview .day-slot.day-conflict { border-color: var(--rose-500); }
+.day-conflict small { color: var(--rose-700); }

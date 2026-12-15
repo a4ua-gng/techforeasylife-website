@@ -2,7 +2,7 @@
 import { V, me, role, can, focusDay, today, ws, put, prefs } from '../store.js';
 import { register, vs, nav } from '../registry.js';
 import { esc, icon, chip, statusChip, btn, avatar, empty, fmtRel, on, toast, download } from '../ui.js';
-import { ROLES, WORKFLOWS, STAFF_ROLES, subjName, fmtDate, fmtTime, userName, daySchedule, sectionDay, isSchoolDay, schoolDaysBack, schoolAttendance, syllabusPct, syllabusExpectedPct, canAct, wfStep, attendanceRec, attendancePct } from '../shared/core.js';
+import { minutes, nowHHMM, nextSchoolDay, ROLES, WORKFLOWS, STAFF_ROLES, subjName, fmtDate, fmtTime, userName, daySchedule, sectionDay, isSchoolDay, schoolDaysBack, schoolAttendance, syllabusPct, syllabusExpectedPct, canAct, wfStep, attendanceRec, attendancePct } from '../shared/core.js';
 import { lineChart, barChart, splitBar, progress } from '../charts.js';
 import { greeting, callName, checkinCard, timelineHTML, pendingItems, pendingHTML } from './ops.js';
 import { dailySnapshot, principalReportPDF } from './reports.js';
@@ -59,11 +59,50 @@ function reportCard() {
 }
 
 // ------------------------------------------------------------------ per role
+function lessonPreview(items, date) {
+  const now = nowHHMM();
+  const remaining = items.filter(x => !x.coveredBy && (date > today() || x.end > now));
+  if (!remaining.length && date === today()) {
+    date = nextSchoolDay(V, date);
+    remaining.push(...daySchedule(V, me().id, date).filter(x => !x.coveredBy));
+  }
+  const slots = remaining.slice(0, 2).map((x, i) => {
+    const live = date === today() && x.start <= now;
+    const overlap = i > 0 && x.start < remaining[i - 1].end;
+    const label = overlap ? 'Schedule conflict' : live ? 'In progress' : i ? 'Then' : 'Up next';
+    const title = x.sectionId ? [x.kind === 'cover' ? 'Cover' : 'P' + x.n, V.get('sections', x.sectionId)?.name || x.sectionId, subjName(x.subject)].join(' · ') : x.title;
+    const delta = minutes(live ? x.end : x.start) - minutes(now);
+    const timing = date === today() && delta < 60 ? ' · ' + (live ? delta + ' min left' : 'in ' + delta + ' min') : '';
+    return `<div class="day-slot${overlap ? ' day-conflict' : ''}"><small>${label}${timing}</small><strong>${esc(title)}</strong>
+      <span>${fmtTime(x.start)} – ${fmtTime(x.end)}${x.room ? ' · ' + esc(x.room) : ''}</span></div>`;
+  });
+  return `<section class="card day-preview" aria-label="Schedule preview">
+    ${slots.join('') || '<strong>No scheduled lessons or duties</strong>'}
+    ${btn('View ' + fmtDate(date, 'day'), 'dash.day', {kind:'soft', attrs:`data-date="${date}"`})}
+  </section>`;
+}
+
+function registerQueue(s) {
+  const date = focusDay();
+  if (date !== today() || !s.att.sections) return '';
+  const missing = V.all('sections').filter(sec => !attendanceRec(V, sec.id, date));
+  const links = missing.map(sec => btn(sec.name || sec.id, 'ops.goAtt', {
+    size:'sm', kind:'soft', attrs:`data-s="${esc(sec.id)}" data-date="${date}"`
+  }));
+  return `<section class="card register-queue">
+    <header class="card-head"><h3 class="card-title">${missing.length ? 'Attendance still needed' : 'All registers received'}</h3>
+    ${chip(s.att.taken + ' of ' + s.att.sections, missing.length ? 'butter' : 'mint')}</header>
+    ${progress(100 * s.att.taken / s.att.sections, {tone:'mint',label:'Registers received'})}
+    ${links.length ? `<div class="register-links">${links.join('')}</div>` : ''}
+  </section>`;
+}
+
 const DASH = {
   principal() {
     const s = dailySnapshot(focusDay());
     const waiting = approvalsWaiting();
     return `${hero(`<div class="hero-stats"><b>${waiting}</b><span>decisions waiting</span></div><div class="hero-stats"><b>${s.emergencies.length ? s.emergencies.length : '0'}</b><span>active alerts</span></div>`)}
+    ${registerQueue(s)}
     <div class="kpis">${kpi('Student attendance', pct(s.att.pct), { sub: `${s.att.taken}/${s.att.sections} classes recorded`, tone: s.att.pct != null && s.att.pct < 88 ? 'peach' : 'mint', to: '#/attendance' })}${kpi('Staff present', `${s.present}<small>/${s.staff.length}</small>`, { sub: `${s.late} late · ${s.onLeave} on leave`, to: '#/checkins' })}${kpi('Periods covered', `${s.covered}<small>/${s.unc.length}</small>`, { sub: s.unc.length - s.covered ? `${s.unc.length - s.covered} still uncovered` : 'All covered', tone: s.unc.length - s.covered ? 'rose' : 'mint', to: '#/substitutions' })}${kpi('Approvals', waiting, { sub: `${s.approvals.length} pending in total`, tone: waiting ? 'butter' : '', to: '#/approvals' })}${kpi('Syllabus pace', pct(s.sylAvg), { sub: `Expected ${pct(s.expected)}`, tone: s.sylAvg < s.expected - 8 ? 'peach' : '', to: '#/syllabus' })}${kpi('Open incidents', s.incidents.filter((i) => !['Closed', 'Resolved'].includes(i.status)).length, { sub: `${s.maint.length} maintenance open`, to: '#/incidents' })}</div>
     <div class="grid-2-1">${card('Student attendance trend', attendanceTrend(), { act: '#/attendance', actLabel: 'Attendance' })}${approvalsCard()}</div>
     <div class="grid-2">${card('Syllabus pace', syllabusBySubject(), { act: '#/syllabus', actLabel: 'Tracker' })}${card('Staff today', `${staffSplit(s)}${s.ck.filter((x) => x.l || x.c?.status === 'Absent').length ? `<h4 class="sub-h">Away today</h4><ul class="people-mini">${s.ck.filter((x) => x.l || x.c?.status === 'Absent').map((x) => `<li>${avatar(x.u, 26)}<span>${esc(x.u.name)}</span>${chip(x.l ? x.l.type : 'Absent', x.l ? 'lav' : 'rose')}</li>`).join('')}</ul>` : ''}`, { act: '#/checkins', actLabel: 'Live board' })}</div>
@@ -75,6 +114,7 @@ const DASH = {
     const open = s.unc.filter((u) => !u.cover);
     const notIn = s.ck.filter((x) => !x.l && !x.c?.inAt && x.c?.status !== 'Absent');
     return `${hero(`<div class="hero-stats"><b>${open.length}</b><span>periods need cover</span></div><div class="hero-stats"><b>${notIn.length}</b><span>staff not yet in</span></div>`)}
+    ${registerQueue(s)}
     <div class="kpis">${kpi('Staff checked in', `${s.present}<small>/${s.staff.length}</small>`, { sub: `${s.late} late`, to: '#/checkins' })}${kpi('Uncovered periods', open.length, { sub: `${s.covered} already covered`, tone: open.length ? 'rose' : 'mint', to: '#/substitutions' })}${kpi('Room changes', s.rooms.length, { sub: 'today', to: '#/roomChanges' })}${kpi('Student attendance', pct(s.att.pct), { sub: `${s.att.taken}/${s.att.sections} recorded`, to: '#/attendance' })}${kpi('Approvals', approvalsWaiting(), { tone: approvalsWaiting() ? 'butter' : '', to: '#/approvals' })}${kpi('Open incidents', s.incidents.filter((i) => !['Closed', 'Resolved'].includes(i.status)).length, { to: '#/incidents' })}</div>
     <div class="grid-2">${card('Cover gaps', open.length ? `<ul class="gap-list">${open.map((g) => `<li><span class="gap-p">P${g.period}</span><div><b>${esc(g.sectionId)} · ${esc(subjName(g.subject))}</b><br><small class="muted">${esc(uN(g.absentId))} is away</small></div>${btn('Find cover', 'ops.sbSuggest', { kind: 'soft', size: 'sm', attrs: `data-p="${g.period}" data-s="${g.sectionId}"` })}</li>`).join('')}</ul><div class="mini-actions">${btn('Auto-allocate all', 'ops.sbAuto', { kind: 'primary', ic: 'wand' })}</div>` : `<div class="all-clear">${icon('tick', 20)}<span>Every period is covered.</span></div>`, { act: '#/substitutions', actLabel: 'Substitutions', tour: 'dash-gaps' })}
     ${card('Staff presence', `${staffSplit(s)}${notIn.length ? `<h4 class="sub-h">Not checked in yet</h4><ul class="people-mini">${notIn.slice(0, 8).map((x) => `<li>${avatar(x.u, 26)}<span>${esc(x.u.name)}</span>${btn('Front desk check-in', 'ops.ciFor', { kind: 'ghost', size: 'sm', attrs: `data-u="${x.u.id}"` })}</li>`).join('')}</ul>` : ''}`, { act: '#/checkins', actLabel: 'Live board' })}</div>
@@ -105,7 +145,7 @@ const DASH = {
     const changes = items.filter((x) => x.change || x.kind === 'cover');
     const ct = V.all('sections').find((s) => s.classTeacherId === u.id);
     const tiles = [
-      ct && can('attendance', 'own') ? ['check', 'Take attendance', `ops.goAtt" data-s="${ct.id}`, 'mint', 'tile-attendance'] : null,
+      ct && can('attendance', 'own') ? ['check', d > today() ? 'Preview register' : attendanceRec(V, ct.id, d) ? 'Review attendance' : 'Take attendance', `ops.goAtt" data-date="${d}" data-s="${esc(ct.id)}`, 'mint', 'tile-attendance'] : null,
       can('exbooks', 'own') ? ['notebook', 'Exercise books', 'ops.go" data-to="#/exbooks', 'lav', 'tile-books'] : null,
       can('homework', 'own') ? ['book', 'Set homework', 'ops.go" data-to="#/homework', 'sky'] : null,
       can('marks', 'own') ? ['edit', 'Enter marks', 'ops.go" data-to="#/marks', 'butter'] : null,
@@ -113,7 +153,8 @@ const DASH = {
       can('labBooking', 'own') ? ['flask', 'Book a lab', 'ops.go" data-to="#/labBooking', 'mint'] : null,
     ].filter(Boolean);
     return `${hero(`<div class="hero-stats"><b>${items.filter((x) => x.kind === 'class' || x.kind === 'cover').length}</b><span>periods ${d === today() ? 'today' : 'on ' + fmtDate(d, 'day')}</span></div><div class="hero-stats"><b>${todo.length}</b><span>things to do</span></div>`)}
-    ${checkinCard()}
+    ${lessonPreview(items, d)}
+    ${d === today() ? checkinCard() : ''}
     ${changes.length ? `<div class="callout callout-peach" data-tour="dash-changes">${icon('swap', 20)}<div><b>Changes to your day</b><ul>${changes.map((x) => `<li>P${x.n} ${esc(x.sectionId)}: ${x.kind === 'cover' ? `you are covering for ${esc(uN(x.forTeacher))}` : ''}${x.change ? `${x.kind === 'cover' ? ', ' : ''}room moved to <b>${esc(x.room)}</b> (${esc(x.change.reason || 'room change')})` : ''}</li>`).join('')}</ul></div></div>` : ''}
     <div class="quick-tiles">${tiles.map(([ic, l, act, tone, tour]) => `<button type="button" class="qtile tone-${tone}" data-act="${act}" ${tour ? `data-tour="${tour}"` : ''}>${icon(ic, 26)}<span>${esc(l)}</span></button>`).join('')}</div>
     <div class="grid-2-1">${card(d === today() ? 'Your day' : `Your day · ${fmtDate(d, 'day')}`, timelineHTML(items, d), { act: '#/myday', actLabel: 'My Day', tour: 'timeline' })}${card('To do', pendingHTML(todo))}</div>
@@ -155,6 +196,7 @@ const DASH = {
 
 register('dashboard', { render: () => (DASH[role()] || DASH.teacher)() });
 on('dash', {
+  day: el => { vs('myday').date = el.dataset.date; nav.go('#/myday'); },
   ack: (el) => { const a = V.get('announcements', el.dataset.id); put('announcements', { ...a, acks: { ...(a.acks || {}), [me().id]: Date.now() } }, `Read announcement: ${a.title}`); },
   report: async () => { download(`daily-report-${focusDay()}.pdf`, await principalReportPDF(focusDay())); toast('Consolidated daily report downloaded'); document.dispatchEvent(new CustomEvent('tour:done', { detail: 'report-daily' })); },
   mailReport: () => { const st = vs('email'); st.brief = { kind: 'principal', userId: me().id, date: focusDay() }; st.tab = 'briefings'; nav.go('#/email'); toast('Preview your consolidated report, then press “Send this now”.'); },

@@ -51,7 +51,7 @@ export function timelineHTML(items, date, { showClassLinks = true } = {}) {
       <div class="slot-main">${stt === 'now' ? '<span class="now-tag">Now</span>' : ''}<div class="slot-title">${label}</div>
         <div class="slot-meta">${icon('mapPin', 13)} ${s.change ? `<s>${esc(s.change.fromRoom)}</s> → <b class="changed">${esc(s.room)}</b> <small>(${esc(s.change.reason || 'room change')})</small>` : esc(s.room || '-')}
         ${s.kind === 'cover' ? ` · ${chip(`Covering for ${uN(s.forTeacher)}`, 'peach')}` : ''}${s.coveredBy ? ` · ${chip(`Covered by ${uN(s.coveredBy)}`, 'mint')}` : ''}</div></div>
-      ${showClassLinks && s.sectionId ? `<div class="slot-acts">${can('attendance', 'own') ? `<button type="button" class="icon-btn" title="Attendance" aria-label="Attendance for ${esc(s.sectionId)}" data-act="ops.goAtt" data-s="${s.sectionId}">${icon('check', 16)}</button>` : ''}${can('exbooks', 'own') ? `<button type="button" class="icon-btn" title="Exercise books" aria-label="Exercise books for ${esc(s.sectionId)}" data-act="ops.goBooks" data-s="${s.sectionId}" data-sub="${s.subject}">${icon('notebook', 16)}</button>` : ''}</div>` : ''}
+      ${showClassLinks && s.sectionId ? `<div class="slot-acts">${can('attendance', 'own') ? `<button type="button" class="icon-btn" title="Attendance" aria-label="Attendance for ${esc(s.sectionId)}" data-act="ops.goAtt" data-date="${date}" data-s="${esc(s.sectionId)}">${icon('check', 16)}</button>` : ''}${can('exbooks', 'own') ? `<button type="button" class="icon-btn" title="Exercise books" aria-label="Exercise books for ${esc(s.sectionId)}" data-act="ops.goBooks" data-s="${s.sectionId}" data-sub="${s.subject}">${icon('notebook', 16)}</button>` : ''}</div>` : ''}
     </li>`);
   }
   return `<ol class="day-tl">${out.join('')}</ol>`;
@@ -60,7 +60,7 @@ export function pendingItems(u = me(), date = today()) {
   const items = [];
   if (!u) return items;
   const ct = V.all('sections').find((s) => s.classTeacherId === u.id);
-  if (ct && isSchoolDay(V, date) && !attendanceRec(V, ct.id, date)) items.push({ ic: 'check', tone: 'rose', text: `Take attendance for ${ct.name}`, act: `ops.goAtt" data-s="${ct.id}`, tour: 'todo-attendance' });
+  if (ct && date <= today() && isSchoolDay(V, date) && !attendanceRec(V, ct.id, date)) items.push({ ic: 'check', tone: 'rose', text: `Take attendance for ${ct.name}`, act: `ops.goAtt" data-date="${date}" data-s="${esc(ct.id)}`, tour: 'todo-attendance' });
   for (const r of V.all('exbooks')) {
     if (r.teacherId !== u.id || r.closed) continue;
     const e = Object.values(r.entries || {});
@@ -226,7 +226,7 @@ on('ops', {
   day: (el) => { const d = Number(el.dataset.d); myState.date = d === 0 ? today() : addDays(myState.date || today(), d); nav.refresh(); },
   setDay: (el) => { if (el.value) { myState.date = el.value; nav.refresh(); } },
   go: (el) => nav.go(el.dataset.to),
-  goAtt: (el) => { const a = vs('attendance'); a.section = el.dataset.s; a.date = today(); a.mode = 'class'; a.draft = null; nav.go('#/attendance'); document.dispatchEvent(new CustomEvent('tour:done', { detail: 'todo-attendance' })); },
+  goAtt: (el) => { const a = vs('attendance'); a.section = el.dataset.s; a.date = el.dataset.date || today(); a.mode = 'class'; nav.go('#/attendance'); document.dispatchEvent(new CustomEvent('tour:done', { detail: 'todo-attendance' })); },
   goBooks: (el) => { const s = vs('exbooks'); s.section = el.dataset.s; s.subject = el.dataset.sub; s.round = null; nav.go('#/exbooks'); },
   openBook: (el) => { const r = V.get('exbooks', el.dataset.id); const s = vs('exbooks'); s.section = r.sectionId; s.subject = r.subject; s.round = r.id; nav.go('#/exbooks'); },
   ttBy: (el) => { ttState.by = el.dataset.by; ttState.key = el.dataset.by === 'class' ? V.all('sections')[0]?.id : el.dataset.by === 'teacher' ? (role() === 'teacher' ? me().id : V.all('users').find((u) => u.role === 'teacher')?.id) : ROOMS[0]; nav.refresh(); },
