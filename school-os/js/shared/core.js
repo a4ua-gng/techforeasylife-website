@@ -251,6 +251,7 @@ export const MODULES = [
   { id: 'lostFound', title: 'Lost & Found', group: 'Campus', icon: 'search', perm: P('full', 'full', 'edit', 'own', 'full', 'own') },
   { id: 'maintenance', title: 'Maintenance', group: 'Campus', icon: 'wrench', perm: P('full', 'full', 'own', 'own', 'full', 'own') },
   { id: 'incidents', title: 'Incident Reports', group: 'Campus', icon: 'shield', perm: P('full', 'full', 'edit', 'own', 'own', 'own') },
+  { id: 'fees', title: 'Fees & Payments', group: 'Administration', icon: 'rupee', perm: P('full', 'view', 'none', 'none', 'full', 'none') },
   { id: 'reports', title: 'Reports', group: 'Administration', icon: 'download', perm: P('full', 'full', 'edit', 'own', 'edit', 'none') },
   { id: 'audit', title: 'Audit Log', group: 'Administration', icon: 'history', perm: P('full', 'view', 'none', 'none', 'none', 'none') },
   { id: 'settings', title: 'Settings', group: 'Administration', icon: 'settings', perm: P('full', 'own', 'own', 'own', 'own', 'own') },

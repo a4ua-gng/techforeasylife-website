@@ -65,7 +65,14 @@ export function load() {
   return S;
 }
 let saveT = null;
-export function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* full or private mode: keep going in memory */ } }, 150); }
+export function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); shareSummary(); } catch { /* full or private mode: keep going in memory */ } }, 150); }
+// School OS (same website) shows these figures on the principal's dashboard, so both demos
+// tell the same story: pay a bill here and School OS shows it too.
+function shareSummary() {
+  const t = currentTerm(), st = stats(t.id), nx = S.terms.find((x) => x.n === (t.n % 4) + 1 && x.id !== t.id);
+  localStorage.setItem('spos.summary', JSON.stringify({ term: t.name, label: t.label, billed: st.billed, collected: st.collected, rate: st.rate, paid: st.paidCount, families: st.families,
+    outstanding: st.outstanding, overdue: st.overdue, overdueAmount: st.overdueAmount, next: nx ? { term: nx.name, sent: !!nx.sent, due: nx.due } : null, at: Date.now() }));
+}
 export function reset() { localStorage.removeItem(KEY); S = generate(iso()); save(); emit({ reset: true }); }
 
 export function generate(today) {

@@ -14,7 +14,8 @@ import './modules/exbooks.js';
 import './modules/academics.js';
 import { approvalsWaiting, unreadCount } from './modules/comms.js';
 import './modules/reports.js';
-import './modules/dashboard.js?v=17';
+import './modules/dashboard.js?v=19';
+import './modules/fees.js';
 import './modules/settings.js';
 import { mail } from './modules/email.js';
 import { playStory } from './story.js?v=18';
@@ -23,11 +24,11 @@ import { startTour, stopTour, tourActive, openContact } from './tutorial.js?v=18
 
 const $ = (s, r = document) => r.querySelector(s);
 const ESSENTIALS = {
-  principal: ['dashboard', 'approvals', 'checkins', 'substitutions', 'reports', 'emergency', 'announcements', 'email', 'calendar'],
+  principal: ['dashboard', 'approvals', 'fees', 'checkins', 'substitutions', 'reports', 'emergency', 'announcements', 'email', 'calendar'],
   vice_principal: ['dashboard', 'substitutions', 'checkins', 'roomChanges', 'leaves', 'incidents', 'approvals', 'timetable'],
   coordinator: ['dashboard', 'syllabus', 'lessonPlans', 'exams', 'invigilation', 'marks', 'analytics', 'approvals'],
   teacher: ['dashboard', 'myday', 'attendance', 'exbooks', 'homework', 'marks', 'leaves', 'messages'],
-  admin_staff: ['dashboard', 'checkins', 'email', 'inventory', 'maintenance', 'roomBooking', 'lostFound', 'parentComms'],
+  admin_staff: ['dashboard', 'fees', 'checkins', 'email', 'inventory', 'maintenance', 'roomBooking', 'lostFound', 'parentComms'],
   student_leader: ['dashboard', 'timetable', 'exbooks', 'announcements', 'events', 'tasks', 'lostFound', 'messages'],
 };
 const ROLE_ICON = { principal: 'award', vice_principal: 'shield', coordinator: 'layers', teacher: 'book', admin_staff: 'box', student_leader: 'flag' };
@@ -153,7 +154,7 @@ function renderBanner() {
   $('#banner').innerHTML = act.map((e) => `<div class="em-banner em-${e.level.toLowerCase()}" role="alert">${icon('alert', 20)}<div><b>${esc(e.level.toUpperCase())}: ${esc(e.title)}</b><span>${esc(e.body)}</span></div>${!e.acks?.[me()?.id] ? `<button type="button" class="btn btn-sm btn-light" data-act="em.ack" data-id="${e.id}">Acknowledge</button>` : `<span class="ack-ok">${icon('tick', 14)} Acknowledged</span>`}<button type="button" class="btn btn-sm btn-ghost-light" data-act="app.go" data-to="#/emergency">Details</button></div>`).join('')
     + (off ? `<div class="offline-strip">${icon('cloudOff', 16)}<span>You are offline. Keep working: everything is saved on this device and will sync when you reconnect.</span></div>` : '');
 }
-const SHORT = { dashboard: 'Home', myday: 'My Day', exbooks: 'Notebooks', checkins: 'Check-ins', substitutions: 'Covers', roomChanges: 'Rooms', lessonPlans: 'Plans', parentComms: 'Parents', labBooking: 'Labs', roomBooking: 'Rooms', lostFound: 'Lost & found', approvals: 'Approvals', emergency: 'Alerts', announcements: 'News', email: 'Email', reports: 'Reports' };
+const SHORT = { fees: 'Fees', dashboard: 'Home', myday: 'My Day', exbooks: 'Notebooks', checkins: 'Check-ins', substitutions: 'Covers', roomChanges: 'Rooms', lessonPlans: 'Plans', parentComms: 'Parents', labBooking: 'Labs', roomBooking: 'Rooms', lostFound: 'Lost & found', approvals: 'Approvals', emergency: 'Alerts', announcements: 'News', email: 'Email', reports: 'Reports' };
 function renderBottomNav() {
   const ess = (ESSENTIALS[role()] || []).filter((id) => can(id, 'view')).slice(0, 4);
   $('#bottom-nav').innerHTML = ess.map((id) => { const m = MODULE_MAP[id]; const n = badgeFor(id); return `<a href="#/${id}" class="${nav.current === id ? 'on' : ''}">${icon(m.icon, 20)}<span>${esc(SHORT[id] || m.title.split(' ')[0])}</span>${n ? `<b class="nav-badge">${n}</b>` : ''}</a>`; }).join('') + `<button type="button" data-act="app.openNav">${icon('menu', 20)}<span>More</span></button>`;

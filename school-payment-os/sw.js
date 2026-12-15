@@ -1,7 +1,7 @@
 // School Payment OS service worker: keeps the app shell available offline and lets the
 // page show phone notifications (Android Chrome only shows them through a service worker).
 // API calls are never cached here.
-const CACHE = 'spos-shell-v2';
+const CACHE = 'spos-shell-v3';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'css/intro.css', 'manifest.webmanifest', 'assets/tel-logo.webp', 'assets/temark-te.png', 'assets/icon.svg',
   'js/app.js', 'js/util.js', 'js/data.js', 'js/api.js', 'js/charts.js', 'js/dash.js', 'js/phone.js', 'js/pay.js', 'js/guide.js', 'js/intro.js',

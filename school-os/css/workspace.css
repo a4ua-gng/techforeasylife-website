@@ -117,3 +117,16 @@
   .op-gate { gap:8px; padding:12px; }
   .op-gate .op-mark { width:112px; }
 }
+
+/* Fees & Payments (the fee desk is School Payment OS) */
+.fee-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 28px; align-items: center; }
+.fee-card .card-title { display: inline-flex; align-items: center; gap: 8px; }
+.fee-big { margin: 4px 0 10px; font-size: 15px; } .fee-big b { font-size: 30px; letter-spacing: -.02em; margin-right: 4px; }
+.fee-bar { height: 8px; border-radius: 99px; background: var(--gray-100); overflow: hidden; } .fee-bar i { display: block; height: 100%; border-radius: inherit; background: var(--acc-500); }
+.fee-sub { margin: 10px 0 0; color: var(--ink-2); }
+.fee-card-act { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; text-align: right; max-width: 260px; }
+.fee-card-act .btn { white-space: nowrap; }
+.fee-steps ol { margin: 4px 0 16px; padding-left: 20px; display: grid; gap: 10px; line-height: 1.5; }
+.fee-why ul { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap: 10px; } .fee-why li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; } .fee-why li .ic { flex: none; margin-top: 3px; color: var(--mint-700); }
+.fee-note { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; margin: 0; } .fee-note .ic { flex: none; margin-top: 2px; }
+@media (max-width: 720px) { .fee-card { grid-template-columns: 1fr; } .fee-card-act { align-items: stretch; text-align: left; max-width: none; } }

@@ -15,7 +15,7 @@ const STEPS = [
   { id: 'pay', title: 'Pay as the parent', body: () => `Open WhatsApp on his phone and tap <b>Pay</b>. UPI, card or net banking: it takes seconds.`, target: () => $('#phone-host .bub-btn[data-pay]') ? '#phone-host .bub-btn[data-pay]' : '#phone-host [data-app="wa"], #phone-host .ph-note[data-open="wa"]', wait: 'pay:done', hint: 'Tap WhatsApp, then Pay.', skipIf: () => !!D.heroBill(D.upcomingTerm().id)?.paidAt, onShow: () => { if (!phoneOpen()) document.dispatchEvent(new Event('phone:open')); } },
   { id: 'live', title: 'The receipt, and your dashboard', body: () => `The receipt reached him at once, on every channel. Your dashboard counted the payment by itself: no register, no reconciling.`, target: '[data-guide="kpis"]', next: 'Next', onShow: () => { document.dispatchEvent(new Event('phone:close')); go('overview'); } },
   { id: 'remind', title: 'Nudge late payers', body: () => { const n = D.stats(D.currentTerm().id).overdue; return `${n} families still owe ${esc(D.currentTerm().name)} fees. Remind them all in one tap; reminders also go out on their own.`; }, target: '[data-guide="remind"]', wait: 'reminders:sent', hint: 'Tap Remind all, then send.', skipIf: () => !D.stats(D.currentTerm().id).overdue, onShow: () => { go('overview'); setTerm(D.currentTerm().id); } },
-  { id: 'end', title: 'That is School Payment OS', body: () => `Bills straight to WhatsApp, SMS, notifications and email. Payment in seconds through Razorpay. Every rupee tracked, live, on your dashboard.`, end: true },
+  { id: 'end', title: 'Fees, sorted', body: () => `Bills straight to WhatsApp, SMS, notifications and email. Payment in seconds through Razorpay. Every rupee tracked, live, on your dashboard. It comes with School OS, so one system runs the whole school.`, end: true },
 ];
 
 let G = null;
@@ -50,8 +50,9 @@ function step(dir) {
   const next = typeof s.next === 'function' ? s.next() : s.next;
   G.card.innerHTML = s.end
     ? `<p class="g-k">${icon('spark')} Demo complete</p><h3>${s.title}</h3><p>${s.body()}</p>
-       <div class="g-acts col"><a class="btn primary block" href="mailto:${SALES.email}?subject=${encodeURIComponent('School Payment OS for our school')}&body=${encodeURIComponent('Hello TEL Education,\n\nWe tried the School Payment OS demo and would like to talk about using it at our school.\n\nSchool name:\nCity:\nNumber of students:\nPhone:\n')}">${icon('mail')} Talk to TEL Education</a>
+       <div class="g-acts col"><a class="btn primary block" href="mailto:${SALES.email}?subject=${encodeURIComponent('School OS with fees and payments for our school')}&body=${encodeURIComponent('Hello TEL Education,\n\nWe tried the School OS demo, with fees and payments, and would like to talk about using it at our school.\n\nSchool name:\nCity:\nNumber of students:\nPhone:\n')}">${icon('mail')} Bring School OS to your school</a>
        <a class="btn block" href="${SALES.page}" target="_blank" rel="noopener">Enquiry form ${icon('arrow')}</a>
+       <a class="btn ghost block" href="../school-os/#/dashboard">${icon('home')} See the rest of School OS</a>
        <button type="button" class="btn ghost block" data-g="close">Explore on my own</button></div>`
     : `<p class="g-k">Step ${num} of ${n}</p><h3>${s.title}</h3><p>${s.body()}</p>${s.wait ? `<p class="g-hint">${icon('arrow')} ${esc(s.hint)}</p>` : ''}
        <div class="g-acts"><button type="button" class="link" data-g="close">End the tour</button><span>${i > 0 ? `<button type="button" class="btn ghost sm" data-g="back">Back</button>` : ''}${s.wait ? '' : `<button type="button" class="btn primary sm" data-g="next" autofocus>${esc(next || 'Next')}</button>`}</span></div>`;

@@ -9,11 +9,19 @@ import { startGuide, stopGuide, guideActive } from './guide.js';
 import { payBill, billPayload } from './pay.js';
 
 D.load();
+// School Payment OS is the fee desk of School OS (same website, same fictional school).
+// A visitor who comes from School OS skips the film and can go back with one tap.
+const FROM_SOS = (() => {
+  const q = new URLSearchParams(location.search).get('from') === 'school-os' || /\/school-os\//.test(document.referrer);
+  try { if (q) sessionStorage.setItem('spos.fromSos', '1'); return q || sessionStorage.getItem('spos.fromSos') === '1'; } catch { return q; }
+})();
+export const SOS_URL = '../school-os/#/fees';
 const app = $('#app');
 app.innerHTML = `
 <a class="skip" href="#main">Skip to the dashboard</a>
 <header class="top">
   <div class="brand"><img src="assets/tel-logo.webp" alt="TEL Education" class="tel-logo" width="88" height="32"><span class="brand-t"><b>School Payment OS</b><small>${esc(D.SCHOOL.name)}</small></span></div>
+  <a class="top-sos" href="${SOS_URL}">${FROM_SOS ? `${icon('back')}<span class="sos-l">Back to </span><b>School OS</b>` : `<span class="sos-l">Part of </span><b>School OS</b>${icon('arrow')}`}</a>
   <span class="top-demo">${icon('info')} Demo · fictional school</span>
   <div class="top-acts">
     <button type="button" class="btn ghost sm" data-top="intro">${icon('film')}<span>Watch the intro</span></button>
@@ -83,14 +91,15 @@ function bindVisitorForm(root, after) {
 function welcome() {
   const notifOk = 'Notification' in window && Notification.permission === 'default';
   const m = openModal(`<div class="welcome"><img src="assets/tel-logo.webp" alt="TEL Education" class="tel-logo big" width="132" height="48">
-    <p class="eyebrow">School Payment OS · live demo</p><h2>Fee bills, straight to WhatsApp</h2>
-    <p>You are <b>Dr. Meera Krishnan</b>, principal of a fictional school. Send next term's bills, watch them reach a parent's phone on <b>WhatsApp, SMS, a notification and email</b>, pay as the parent, and see your dashboard update by itself.</p>
+    <p class="eyebrow">${FROM_SOS ? 'School OS · fees and payments' : 'School Payment OS · live demo'}</p><h2>${FROM_SOS ? 'Your fee desk, inside School OS' : 'Fee bills, straight to WhatsApp'}</h2>
+    <p>You are <b>Dr. Meera Krishnan</b>, principal of a fictional school. Send next term's bills, watch them reach a parent's phone on <b>WhatsApp, SMS, a notification and email</b>, pay as the parent, and see your dashboard update by itself.${FROM_SOS ? ' Everything you do here shows up on your School OS dashboard too.' : ''}</p>
     ${visitorForm(false)}
     ${notifOk ? `<button type="button" class="btn ghost sm" data-w="notif">${icon('bell')} Show the parent's notification on this device too</button>` : ''}
-    <div class="m-acts"><button type="button" class="btn ghost" data-w="own">Explore on my own</button><button type="button" class="btn primary lg" data-w="guide" autofocus>${icon('guide')} Start the guided demo (2 min)</button></div></div>`, { wide: true, label: 'Welcome to School Payment OS' });
+    <div class="m-acts">${FROM_SOS ? `<button type="button" class="btn ghost" data-w="film">${icon('film')} Watch the film (100 s)</button>` : ''}<button type="button" class="btn ghost" data-w="own">Explore on my own</button><button type="button" class="btn primary lg" data-w="guide" autofocus>${icon('guide')} Start the guided demo (2 min)</button></div></div>`, { wide: true, label: 'Welcome to School Payment OS' });
   bindVisitorForm(m);
   m.querySelector('[data-w="notif"]')?.addEventListener('click', async (e) => { const p = await askNotifications(); savePrefs(); e.target.closest('button').outerHTML = `<p class="ok-line">${icon(p === 'granted' ? 'check' : 'info')} ${p === 'granted' ? 'Notifications are on for this device.' : 'Notifications stay off. The phone on screen still shows them.'}</p>`; });
   m.querySelector('[data-w="guide"]').onclick = () => { prefs.welcomed = true; savePrefs(); closeModal(true); startGuide(); };
+  m.querySelector('[data-w="film"]')?.addEventListener('click', () => { prefs.welcomed = true; savePrefs(); closeModal(true); playIntro(true); });
   m.querySelector('[data-w="own"]').onclick = () => { prefs.welcomed = true; savePrefs(); closeModal(true); $('#main').focus(); };
 }
 document.addEventListener('visitor:ask', () => {
@@ -131,7 +140,9 @@ window.addEventListener('hashchange', route);
   $('#splash')?.classList.add('out');
   setTimeout(() => $('#splash')?.remove(), 600);
   loadConfig().then(() => { go(currentPage()); document.body.dataset.pay = config.pay.mode; });
-  if (!fromLink && !prefs.introSeen) playIntro('first');
+  const askFilm = new URLSearchParams(location.search).get('film') === '1';
+  if (askFilm) playIntro('first');
+  else if (!fromLink && !prefs.introSeen && !FROM_SOS) playIntro('first');
   else if (!fromLink && !prefs.welcomed) welcome();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
   // Keep "2 min ago" labels fresh.
