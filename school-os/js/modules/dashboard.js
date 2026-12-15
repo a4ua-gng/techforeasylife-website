@@ -113,10 +113,10 @@ function lessonPreview(items, date) {
   const slots = remaining.slice(0, 2).map((x, i) => {
     const live = date === today() && x.start <= now;
     const overlap = i > 0 && x.start < remaining[i - 1].end;
-    const label = overlap ? 'Schedule conflict' : live ? 'In progress' : i ? 'Then' : 'Up next';
+    const label = overlap ? 'Schedule conflict' : live ? 'In progress' : i ? 'Next' : 'Up next';
     const title = x.sectionId ? [x.kind === 'cover' ? 'Cover' : 'P' + x.n, V.get('sections', x.sectionId)?.name || x.sectionId, subjName(x.subject)].join(' · ') : x.title;
     const delta = minutes(live ? x.end : x.start) - minutes(now);
-    const timing = date === today() && delta < 60 ? ' · ' + (live ? delta + ' min left' : 'in ' + delta + ' min') : '';
+    const timing = date === today() && delta < 60 && (!i || live) ? ' · ' + (live ? delta + ' min left' : 'in ' + delta + ' min') : '';
     return `<div class="day-slot${overlap ? ' day-conflict' : ''}"><small>${label}${timing}</small><strong>${esc(title)}</strong>
       <span>${fmtTime(x.start)} – ${fmtTime(x.end)}${x.room ? ' · ' + esc(x.room) : ''}</span></div>`;
   });
