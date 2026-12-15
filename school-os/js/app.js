@@ -85,7 +85,7 @@ function applyAppearance() {
   h.dataset.theme = ws().theme || 'lavender';
   const look = LOOKS[prefs.look] ? prefs.look : 'pastel';
   h.dataset.look = look;
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', look === 'black' ? '#0E0E10' : look === 'white' ? '#F6F6F4' : '#FBF8F1');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', look === 'black' ? '#0E0E10' : look === 'white' ? '#F6F6F4' : '#F3F5FA');
   const schoolLogo = ws().logo || LOGO.ink;
   h.dataset.logo = schoolLogo;
   h.style.setProperty('--logo-ink', `url("${look === 'black' ? LOGO.white : look === 'white' ? LOGO.black : LOGO.ink}")`);
@@ -198,7 +198,7 @@ function renderMain(keep = false) {
   else { try { html = view.render(params); } catch (e) { console.error(e); html = `<div class="card no-access">${icon('alert', 28)}<h2>This screen hit a problem</h2><p class="muted">${esc(e.message)}</p>${btn('Back to dashboard', 'app.go', { kind: 'primary', attrs: 'data-to="#/dashboard"' })}</div>`; } }
   main.innerHTML = `<div class="view view-${nav.current} ${sameRoute ? '' : 'enter'}">${html}</div>`;
   try { view.mount?.(params); } catch (e) { console.error(e); }
-  if (!sameRoute) countUp(main);
+
   if (preserve) {
     window.scrollTo(0, scroll);
     for (const [k, t] of inner) { const x = main.querySelector(`[data-keep-scroll="${k}"]`); if (x) x.scrollTop = t; }
@@ -209,24 +209,6 @@ function renderMain(keep = false) {
   }
   lastRoute = routeKey;
   renderChrome();
-}
-// Stat numbers count up when a screen opens, so the figures feel live.
-function countUp(root) {
-  if (document.documentElement.classList.contains('rm')) return;
-  for (const el of root.querySelectorAll('.kpi-v, .hero-stats b')) {
-    const node = [...el.childNodes].find((n) => n.nodeType === 3 && /\d/.test(n.textContent));
-    const m = node && /^(\D*)(\d+(?:\.\d+)?)(.*)$/s.exec(node.textContent);
-    if (!m) continue;
-    const to = parseFloat(m[2]), dec = (m[2].split('.')[1] || '').length, t0 = performance.now(), D = 700;
-    if (to === 0) continue;
-    const step = (now) => {
-      const p = Math.min(1, (now - t0) / D), e = 1 - (1 - p) ** 3;
-      node.textContent = m[1] + (to * e).toFixed(dec) + m[3];
-      if (p < 1 && node.isConnected) requestAnimationFrame(step);
-    };
-    node.textContent = m[1] + (0).toFixed(dec) + m[3];
-    requestAnimationFrame(step);
-  }
 }
 nav.refresh = () => renderMain(true);
 window.addEventListener('hashchange', () => { closeNav(); renderMain(false); });
