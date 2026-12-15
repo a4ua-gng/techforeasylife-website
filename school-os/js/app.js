@@ -8,13 +8,13 @@ import { MODULES, MODULE_MAP, STAFF_ROLES, ROLE_ORDER, subjName, fmtDate, userNa
 import { initTooltips } from './charts.js';
 import { resetPdfLogo } from './pdf.js';
 import './modules/registers.js';
-import './modules/ops.js';
+import './modules/ops.js?v=17';
 import './modules/attendance.js';
 import './modules/exbooks.js';
 import './modules/academics.js';
 import { approvalsWaiting, unreadCount } from './modules/comms.js';
 import './modules/reports.js';
-import './modules/dashboard.js';
+import './modules/dashboard.js?v=17';
 import './modules/settings.js';
 import { mail } from './modules/email.js';
 import { playStory } from './story.js';
@@ -445,17 +445,13 @@ function mountShell() {
 // Presenter links: ?as=teacher opens straight into a role (skips the intro story and the tutorial,
 // add &tour=1 to keep the tutorial); ?intro=1 plays the story again.
 let storyStart = '';
-let presenter = false;
-// The TEL Education intro and the story play once per visit (each new tab or browser session),
-// not only on the very first visit, so a school opening the link again still sees them.
-const INTRO_KEY = 'schoolos:introPlayed';
-const introPlayed = () => { try { return sessionStorage.getItem(INTRO_KEY) === '1'; } catch { return false; } };
+// Returning users can replay the introduction from the sidebar.
 function applyPresenterLink() {
   const q = new URLSearchParams(location.search);
   if (![...q.keys()].length) return; // URLSearchParams.size needs Safari 17
   const as = q.get('as');
   if (as && ROLES[as]) {
-    prefs.seenStory = true; prefs.role = as; presenter = true; if (!prefs.visitor) prefs.visitorSkipped = true;
+    prefs.seenStory = true; prefs.role = as; if (!prefs.visitor) prefs.visitorSkipped = true;
     prefs.tutorialDone = { ...(prefs.tutorialDone || {}), [as]: q.get('tour') !== '1' };
   }
   if (q.get('intro') === '1') prefs.seenStory = false;
@@ -479,10 +475,9 @@ async function boot() {
   // The demo email pass comes first, so visitors receive the emails from their first action.
   // (A static preview has no email server: its note comes after the story instead.)
   if (!STATIC && !storyStart && !prefs.visitor && !prefs.visitorSkipped) await visitorPass({ first: true });
-  if (!prefs.seenStory || (!presenter && !introPlayed())) {
+  if (!prefs.seenStory) {
     await playStory({ school: ws().schoolName, first: true, startAt: storyStart });
     prefs.seenStory = true; savePrefs();
-    try { sessionStorage.setItem(INTRO_KEY, '1'); } catch { /* private mode: plays again next load */ }
   }
   if (!prefs.visitor && !prefs.visitorSkipped) await visitorPass({ first: true });
   if (!prefs.role) { await rolePicker(true); return; }

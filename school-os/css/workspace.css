@@ -100,3 +100,12 @@
   .view-dashboard { --gap:12px; }
 }
 @media print { .campus { display:none; } }
+
+/* Current lesson and next-day context */
+.day-preview .day-live:not(.day-conflict) { border-color:var(--mint-500); }
+.day-preview .day-live:not(.day-conflict) small { color:var(--mint-700); }
+.day-preview .progress { height:5px; margin-top:6px; background:var(--mint-100); }
+.day-preview .progress span { background:var(--mint-500); }
+.day-preview .next-school-date { grid-column:1/-1; color:var(--acc-700); font-size:.9rem; }
+.day-preview .day-slot { align-self:start; }
+@media (prefers-reduced-motion:reduce) { .day-preview .progress span { transition:none; } }

@@ -4,7 +4,7 @@ import { register, vs, nav } from '../registry.js';
 import { esc, icon, chip, statusChip, btn, avatar, empty, fmtRel, on, toast, download } from '../ui.js';
 import { minutes, nowHHMM, nextSchoolDay, ROLES, WORKFLOWS, STAFF_ROLES, subjName, fmtDate, fmtTime, userName, daySchedule, sectionDay, isSchoolDay, schoolDaysBack, schoolAttendance, syllabusPct, syllabusExpectedPct, canAct, wfStep, attendanceRec, attendancePct } from '../shared/core.js';
 import { lineChart, barChart, splitBar, progress } from '../charts.js';
-import { greeting, callName, checkinCard, timelineHTML, pendingItems, pendingHTML } from './ops.js';
+import { greeting, callName, checkinCard, timelineHTML, pendingItems, pendingHTML } from './ops.js?v=17';
 import { dailySnapshot, principalReportPDF } from './reports.js';
 import { approvalsWaiting, unreadCount } from './comms.js';
 import { mail } from './email.js';
@@ -117,10 +117,13 @@ function lessonPreview(items, date) {
     const title = x.sectionId ? [x.kind === 'cover' ? 'Cover' : 'P' + x.n, V.get('sections', x.sectionId)?.name || x.sectionId, subjName(x.subject)].join(' · ') : x.title;
     const delta = minutes(live ? x.end : x.start) - minutes(now);
     const timing = date === today() && delta < 60 && (!i || live) ? ' · ' + (live ? delta + ' min left' : 'in ' + delta + ' min') : '';
-    return `<div class="day-slot${overlap ? ' day-conflict' : ''}"><small>${label}${timing}</small><strong>${esc(title)}</strong>
-      <span>${fmtTime(x.start)} – ${fmtTime(x.end)}${x.room ? ' · ' + esc(x.room) : ''}</span></div>`;
+    const elapsed = live ? 100 * (minutes(now) - minutes(x.start)) / Math.max(1, minutes(x.end) - minutes(x.start)) : 0;
+    return `<div class="day-slot${live ? ' day-live' : ''}${overlap ? ' day-conflict' : ''}"><small>${label}${timing}</small><strong>${esc(title)}</strong>
+      <span>${fmtTime(x.start)} – ${fmtTime(x.end)}${x.room ? ' · ' + esc(x.room) : ''}</span>
+      ${live ? progress(elapsed, {tone:'mint', label:'Time elapsed for ' + title}) : ''}</div>`;
   });
   return `<section class="card day-preview" aria-label="Schedule preview">
+    ${date > today() ? `<strong class="next-school-date">${fmtDate(date, 'long')}</strong>` : ''}
     ${slots.join('') || '<strong>No scheduled lessons or duties</strong>'}
     ${btn('View ' + fmtDate(date, 'day'), 'dash.day', {kind:'soft', attrs:`data-date="${date}"`})}
   </section>`;
@@ -186,7 +189,7 @@ const DASH = {
     const d = focusDay();
     const items = daySchedule(V, u.id, d);
     const todo = pendingItems(u, d);
-    const changes = items.filter((x) => x.change || x.kind === 'cover');
+    const changes = items.filter(x => !x.coveredBy && (x.change || x.kind === 'cover') && (d > today() || x.end > nowHHMM()));
     const ct = V.all('sections').find((s) => s.classTeacherId === u.id);
     const tiles = [
       ct && can('attendance', 'own') ? ['check', d > today() ? 'Preview register' : attendanceRec(V, ct.id, d) ? 'Review attendance' : 'Take attendance', `ops.goAtt" data-date="${d}" data-s="${esc(ct.id)}`, 'mint', 'tile-attendance'] : null,
@@ -196,7 +199,7 @@ const DASH = {
       can('leaves', 'own') ? ['plane', 'Apply for leave', 'reg.new" data-mod="leaves', 'peach', 'tile-leave'] : null,
       can('labBooking', 'own') ? ['flask', 'Book a lab', 'ops.go" data-to="#/labBooking', 'mint'] : null,
     ].filter(Boolean);
-    return `${hero(`${stat(items.filter((x) => x.kind === 'class' || x.kind === 'cover').length, `periods ${d === today() ? 'today' : 'on ' + fmtDate(d, 'day')}`, 'myday')}${stat(todo.length, `to do`, 'todo')}`)}
+    return `${hero(`${stat(items.filter(x => !x.coveredBy && (x.kind === 'class' || x.kind === 'cover')).length, `periods ${d === today() ? 'today' : 'on ' + fmtDate(d, 'day')}`, 'myday')}${stat(todo.length, `to do`, 'todo')}`)}
     <div class="teacher-start">${lessonPreview(items, d)}
     ${d === today() ? checkinCard(true) : ''}</div>
     ${changes.length ? `<div class="callout callout-peach" data-tour="dash-changes">${icon('swap', 20)}<div><b>Changes to your day</b><ul>${changes.map((x) => `<li>P${x.n} ${esc(x.sectionId)}: ${x.kind === 'cover' ? `you are covering for ${esc(uN(x.forTeacher))}` : ''}${x.change ? `${x.kind === 'cover' ? ', ' : ''}room moved to <b>${esc(x.room)}</b> (${esc(x.change.reason || 'room change')})` : ''}</li>`).join('')}</ul></div></div>` : ''}
