@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEL portfolio</title>
+<meta name="claude:search" content="Interactive company portfolio for TEL (Tech for Easy Life), covering TeMark marketing work and TEL Education school products. Visitors switch between both ventures, open films and event photos, try a fee payment walkthrough, explore School OS screens and a rocket kit, then build an enquiry brief. Dark space look with lavender and sand colour fields. Also: agency portfolio, company profile, capability deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#08080b;--panel:#121218;--ink:#f5f4f8;--soft:#bdb8c8;--line:#2b2933;--lav:#b9a3ff;--lav2:#d7ccff;--sand:#d9b799;--sand2:#ead6c2;--night:#141017;--acc:var(--lav);--acc2:var(--lav2)}
+[data-lens=temark]{--acc:var(--sand);--acc2:var(--sand2)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.05;letter-spacing:-.035em;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,4.6vw,56px)}h3{font-size:22px;line-height:1.2;letter-spacing:-.02em}p{margin:0;max-width:62ch}img{display:block;max-width:100%}
+.band{padding-block:clamp(56px,7vw,104px);padding-inline:max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.lead{color:var(--soft);font-size:17px;margin-top:18px}
+button,a.btn,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 20px;border-radius:12px;border:1px solid #4a4656;font-weight:600;text-decoration:none;color:inherit;transition:background .2s,transform .2s}
+a.btn,button.btn{font-weight:600}.btn:hover{transform:translateY(-2px)}.btn.main{background:#f1e9f9;color:var(--night);border-color:#f1e9f9}.btn.dark{background:var(--night);color:#fff;border-color:var(--night)}
+.row{display:flex;flex-wrap:wrap;gap:12px}:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.light{color:var(--night)}.light .lead{color:#40384c}.light :focus-visible{outline-color:var(--night)}
+[data-lens=temark] [data-for=education],[data-lens=education] [data-for=temark]{display:none!important}
+.note{font-size:14px;color:var(--soft)}.light .note{color:#4a4156}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body data-lens="both">
+
+<style>
+header{position:sticky;top:0;z-index:20;background:#08080b;border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+header .in{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.mark{width:82px;flex:none;color:#fff}.mark svg{display:block;width:100%}
+.lens{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px}
+.lens button{min-height:44px;padding:0 16px;border-radius:10px;font-weight:600;font-size:15px;color:var(--soft);transition:background .25s,color .25s}
+.lens button[aria-pressed=true]{background:var(--acc2);color:var(--night)}
+header .btn{min-height:44px}
+@media(max-width:640px){header .btn{display:none}.lens button{padding:0 12px;font-size:14px}.mark{width:64px}}
+</style>
+<header><div class="in">
+<a class="mark" href="#top" aria-label="TEL, back to top"><svg viewBox="130 68 624 200" fill="currentColor"><path d="M168 70H602V210H752L714 266H540V118H286V266H222V118H132Z"/><path d="M304 142H522L486 188H366V212H532L494 266H304Z"/></svg></a>
+<div class="lens" role="group" aria-label="Choose which part of the portfolio to see">
+<button data-l="both" aria-pressed="true">All of TEL</button><button data-l="temark" aria-pressed="false">TeMark</button><button data-l="education" aria-pressed="false">Education</button></div>
+<a class="btn main" href="#start">Start a project</a>
+</div></header>
+
+<style>
+#top{position:relative;overflow:hidden;padding-block:clamp(28px,4vw,56px)}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+#top .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center;min-height:min(640px,74vh)}
+h1{font-size:clamp(50px,7.2vw,98px);line-height:.95;letter-spacing:-.055em}h1 span{display:block;color:var(--acc2)}
+#top .lead{max-width:44ch;margin-bottom:28px}
+.sky{position:relative;aspect-ratio:1/.86;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.sky:active{cursor:grabbing}
+.sky svg.rings{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.moon{position:absolute;z-index:2;width:54%;aspect-ratio:1;left:23%;top:18.6%;border-radius:50%;background:radial-gradient(circle at 32% 24%,#8c829c,#4b4457 34%,#1c1922 66%,#0b0a0e 88%);box-shadow:0 0 0 1px #6d6480,0 0 70px #b9a3ff3d;overflow:hidden}
+[data-lens=temark] .moon{background:radial-gradient(circle at 32% 24%,#a8917d,#5d4e44 34%,#231d1a 66%,#0d0b0a 88%);box-shadow:0 0 0 1px #7b6656,0 0 70px #d9b79938}
+.moon i{position:absolute;border-radius:50%;background:#00000038;box-shadow:inset 3px 4px 6px #0007,1px 1px 0 #ffffff1c}
+.moon svg{position:absolute;width:56%;left:22%;top:41%;color:#fff}
+.sat{position:absolute;z-index:3;left:0;top:0;display:grid;justify-items:center;gap:6px;padding:12px;border-radius:16px;will-change:transform}
+.sat img{height:54px;width:auto;pointer-events:none}.sat b{font:500 30px/1 "Space Grotesk",sans-serif;letter-spacing:-.04em}.sat .w{display:flex;align-items:center;gap:8px}
+.sat small{font-size:14px;color:#e3deec;text-shadow:0 0 8px #000,0 0 3px #000;white-space:nowrap}.sat:hover small{color:#fff;text-decoration:underline}
+.hint{text-align:center;max-width:none}
+@media(max-width:800px){#top .in{grid-template-columns:minmax(0,1fr);min-height:0}.sky{max-width:520px;width:100%;margin:auto}.sat img{height:40px}.sat b{font-size:23px}.sat small{font-size:13px}.sat{padding:8px}}
+</style>
+<section class="band" id="top"><canvas id="stars" aria-hidden="true"></canvas><div class="in">
+<div><h1 id="h1">Ideas. <span>Made real.</span></h1>
+<p class="lead" id="hlead">TEL is one company with two ventures. TeMark builds marketing for businesses. TEL Education builds software and hands-on STEM for schools.</p>
+<div class="row"><a class="btn main" id="hcta" href="#films">See the work</a><a class="btn" href="#start">Build your brief</a></div>
+<p class="note" style="margin-top:26px">Guwahati, Assam. Udyam-registered micro enterprise.</p></div>
+<div><div class="sky" id="sky">
+<svg class="rings" viewBox="0 0 100 86" fill="none" stroke="#8f84a8" stroke-width=".22"><ellipse cx="50" cy="45.6" rx="43" ry="20" transform="rotate(-20 50 45.6)"/><ellipse cx="50" cy="45.6" rx="48" ry="27" transform="rotate(-20 50 45.6)" opacity=".4"/></svg>
+<div class="moon"><i style="width:15%;height:14%;left:24%;top:20%"></i><i style="width:8%;height:8%;left:58%;top:15%"></i><i style="width:19%;height:17%;left:15%;top:62%"></i><i style="width:10%;height:9%;left:66%;top:70%"></i><i style="width:6%;height:6%;left:46%;top:80%"></i>
+<svg viewBox="130 68 624 200" fill="currentColor" aria-hidden="true"><path d="M168 70H602V210H752L714 266H540V118H286V266H222V118H132Z"/><path d="M304 142H522L486 188H366V212H532L494 266H304Z"/></svg></div>
+<button class="sat" id="satE" data-go="education"><img src="img/logo-edu.png" alt="TEL Education" draggable="false"><small>Learning and school software</small></button>
+<button class="sat" id="satT" data-go="temark"><span class="w"><img src="img/logo-te.png" alt="" draggable="false"><b>TeMark</b></span><small>Creative and marketing</small></button>
+</div><p class="note hint">Drag to turn the orbit. Select a venture to focus on it.</p></div>
+</div></section>
+
+<style>
+#films{background:#120e0e}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 60px;align-items:end}
+.reel{display:flex;gap:12px;margin-top:40px;height:clamp(440px,46vw,610px)}
+.film{position:relative;flex:1;border-radius:20px;overflow:hidden;background:#000;transition:flex .5s cubic-bezier(.22,1,.36,1)}
+.film img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.film::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#090606f2)}
+.film div{position:absolute;z-index:2;left:20px;right:76px;bottom:20px}.film span{display:block;color:var(--sand2);font-size:15px;margin-top:6px}
+.film svg{position:absolute;z-index:3;right:16px;bottom:18px;width:48px;height:48px}
+@media(hover:hover){.film:hover,.film:focus-visible{flex:1.7}.film:hover img{transform:scale(1.04)}}
+@media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}.reel{overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);scroll-padding-inline:max(5vw,16px);height:480px}.film{flex:none!important;width:270px;scroll-snap-align:start}}
+dialog{border:1px solid #453d4d;border-radius:22px;background:#111016;color:var(--ink);padding:0;max-width:min(960px,94vw);width:100%;max-height:92vh;overflow:auto}dialog::backdrop{background:#050407e0}
+.x{position:absolute;right:12px;top:12px;z-index:5;width:44px;height:44px;border-radius:50%;background:#0b0a0ecc;border:1px solid #564d60;display:grid;place-items:center}
+.fd{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr)}.play{position:relative;aspect-ratio:9/16;background:#000;max-height:88vh;width:100%}.play img,.play iframe,.play video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.play svg{position:absolute;width:76px;left:calc(50% - 38px);top:calc(50% - 38px);transition:transform .2s}.play a:hover svg{transform:scale(1.1)}.ft{padding:64px 32px 32px;display:flex;flex-direction:column;gap:16px;justify-content:flex-end}.ft h3{font-size:34px}
+@media(max-width:700px){.fd{grid-template-columns:minmax(0,1fr)}.play{aspect-ratio:4/5}.ft{padding:24px 20px}}
+</style>
+<section class="band" id="films" data-for="temark"><div class="in">
+<div class="split"><h2>Know the business. Make its mark.</h2><p class="lead">TeMark is TEL’s marketing venture: go-to-market strategy, influencer marketing, offline campaigns, social media and SEO. Start with four films.</p></div>
+<div class="reel" id="reel"></div>
+</div></section>
+
+<style>
+#event{background:#120e0e;padding-top:0}
+.ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(150px,17vw,220px);gap:12px;margin-top:28px}
+.ph button{border-radius:16px;overflow:hidden;position:relative;transition:opacity .3s}.ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.ph button:hover img{transform:scale(1.05)}
+.ph .big{grid-column:span 2;grid-row:span 2}.ph .tall{grid-row:span 2}.ph .wide{grid-column:span 2}
+.ph span{position:absolute;left:10px;bottom:10px;background:#0c0909d9;padding:4px 12px;border-radius:8px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:8px 16px;border:1px solid #55495a;border-radius:12px;font-weight:500;font-size:15px}.chips button[aria-pressed=true]{background:var(--sand2);color:var(--night);border-color:var(--sand2)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px}
+#pd{max-width:min(1200px,96vw)}#pd img{width:100%;max-height:78vh;object-fit:contain;background:#000}#pd div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px}
+@media(max-width:800px){.ph{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px}}
+</style>
+<section class="band" id="event" data-for="temark"><div class="in">
+<div class="head"><div><h3 style="font-size:30px">Montra Electric, Betkuchi inauguration</h3><p class="note" style="margin-top:8px">Photographed by TeMark. Select a frame to enlarge it.</p></div>
+<div class="chips" id="pf"><button data-f="all" aria-pressed="true">All frames</button><button data-f="people" aria-pressed="false">People</button><button data-f="event" aria-pressed="false">Event moments</button></div></div>
+<div class="ph" id="ph"></div>
+</div></section>
+
+<style>
+#services{background:var(--sand2)}
+.cl{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px 56px;margin-top:40px}
+.cl [role=tablist]{display:grid;align-content:start}.cl [role=tab]{display:flex;justify-content:space-between;gap:12px;align-items:baseline;min-height:60px;padding:14px 4px;border-bottom:1px solid #b79c84;font:500 22px/1.2 "Space Grotesk",sans-serif;letter-spacing:-.02em;transition:padding .25s}
+.cl [role=tab] small{font:500 14px Inter,sans-serif;letter-spacing:0;color:#5d4a3c}.cl [role=tab][aria-selected=true]{background:var(--night);color:#fff;padding-inline:18px;border-radius:12px;border-color:transparent}.cl [role=tab][aria-selected=true] small{color:var(--sand2)}
+.cp{background:#f7ece2;border-radius:22px;padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;gap:18px;min-height:330px}.cp h3{font-size:34px}.cp ul{margin:auto 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}.cp li{border:1px solid #b79c84;border-radius:10px;padding:7px 14px;font-weight:500;font-size:15px}
+.sv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px;margin-top:64px;border-top:2px solid var(--night)}
+.sv button{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px 16px;padding:20px 0;border-bottom:1px solid #b79c84;align-items:center}.sv p{grid-column:1;color:#4d3f35;font-size:15px}
+.sv i{grid-row:1/3;grid-column:2;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--night);display:grid;place-items:center;transition:.2s}.sv i svg{width:18px}.sv [aria-pressed=true] i{background:var(--night);color:#fff}.sv button:hover i{background:var(--night);color:#fff}
+@media(max-width:800px){.cl,.sv{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band light" id="services" data-for="temark"><div class="in">
+<div class="split"><h2>Meet the businesses. Understand the work.</h2><p class="lead">Select a client to see what TeMark does for them.</p></div>
+<div class="cl"><div role="tablist" aria-label="Clients" id="ct"></div><div class="cp" role="tabpanel" id="cp" aria-live="polite"></div></div>
+<p class="note" style="margin-top:20px;max-width:90ch">TVS, Royal Enfield and Montra Electric are brands represented by our dealership clients. Naming them does not imply a direct marketing contract with the manufacturers.</p>
+<h3 style="font-size:34px;margin-top:72px">What we can take on</h3><p class="lead" style="margin-top:10px">Tap any service to add it to your brief.</p>
+<div class="sv" id="sv" style="margin-top:28px"></div>
+</div></section>
+
+<style>
+#school-os{background:var(--lav2)}
+.qs{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;margin-top:40px;align-items:start}
+.qs [role=tablist]{display:grid;gap:8px}.qs [role=tab]{padding:16px 18px;border-radius:14px;min-height:64px;font:500 19px/1.25 "Space Grotesk",sans-serif;letter-spacing:-.015em;border:1px solid #a492d6}.qs [role=tab][aria-selected=true]{background:var(--night);color:#fff;border-color:var(--night)}
+.qs [role=tab] p{display:none;font:400 15px/1.5 Inter,sans-serif;letter-spacing:0;color:var(--lav2);margin-top:8px}.qs [aria-selected=true] p{display:block}
+.lap{background:var(--night);padding:12px 12px 0;border-radius:20px 20px 6px 6px;box-shadow:0 30px 60px #3c2a7033}.lap img{border-radius:10px 10px 0 0;width:100%;aspect-ratio:1374/803;object-fit:cover;object-position:left top}.lap+i{display:block;height:14px;background:#2c2535;border-radius:2px 2px 18px 18px;margin-inline:-2.5%}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;margin-top:56px}.roles div{border-top:1.5px solid var(--night);padding:16px 0 26px}.roles p{font-size:15px;color:#40384c;margin-top:6px}
+@media(max-width:900px){.qs{grid-template-columns:minmax(0,1fr)}.qs>div:last-child{order:-1;padding-inline:2%}.roles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.roles{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band light" id="school-os" data-for="education"><div class="in">
+<div class="split"><div><img src="img/logo-edu.png" alt="TEL Education" style="width:150px;filter:invert(1);margin-bottom:26px"><h2>School OS runs the whole school day.</h2></div>
+<div><p class="lead" style="margin-bottom:20px">Timetables, attendance, substitutions, exercise books, exams, approvals, communication and reports in one place. Ask it a question.</p><a class="btn dark" href="https://techforeasylife.in/school-os" target="_blank" rel="noopener">Open the School OS demo</a></div></div>
+<div class="qs"><div role="tablist" aria-label="Questions School OS answers" id="qt"></div><div><div class="lap"><img id="qi" src="img/os-dash.jpg" alt=""></div><i></i><p class="note" style="margin-top:14px">Screens from the live demo, signed in as the principal. The school and its data are fictional.</p></div></div>
+<h3 style="font-size:30px;margin-top:64px">Six roles, each with its own dashboard, tools and permissions</h3>
+<div class="roles" id="roles" style="margin-top:26px"></div>
+</div></section>
+
+<style>
+#payment-os{background:#0d0c14}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(24px,5vw,80px);align-items:center;margin-top:44px}
+.desk{background:#f5f4f0;color:#141218;border-radius:22px;padding:clamp(20px,3vw,34px)}.desk .top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;align-items:baseline;border-bottom:1px solid #d6d3cc;padding-bottom:18px}
+.amt{font:500 clamp(40px,5vw,60px)/1 "Space Grotesk",sans-serif;letter-spacing:-.05em;margin:24px 0 6px}
+.track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:28px 0}.track div{border-top:5px solid #d6d3cc;padding-top:10px;font-size:15px;color:#68636e;transition:border-color .4s}.track .on{border-color:#5f43c8;color:#141218;font-weight:600}
+.desk .btn{background:#5f43c8;border-color:#5f43c8;color:#fff;min-width:210px}.desk .btn:disabled{background:#d9d5e6;border-color:#d9d5e6;color:#5e5870;cursor:default;transform:none}
+.phone{background:#050507;border:7px solid #2b2833;border-radius:46px;height:590px;padding:18px 14px;position:relative;display:flex;flex-direction:column;background-image:linear-gradient(160deg,#3d2c86,#14101f 48%,#08080b);transition:transform .1s}
+.phone::before{content:"";width:92px;height:24px;border-radius:20px;background:#000;align-self:center;flex:none}
+.phone time{display:block;text-align:center;font:400 58px/1 "Space Grotesk",sans-serif;margin-top:22px}.phone>p{text-align:center;font-size:14px;color:#d5cdea;margin:6px auto 18px}
+.ns{display:grid;gap:8px;align-content:start;flex:1}.n{background:#ece9f3;color:#16131c;border-radius:16px;padding:10px 14px;font-size:14px;line-height:1.35;animation:pop .45s cubic-bezier(.22,1,.36,1)}.n small{display:block;font-size:13px;color:#57516a}.n b{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(-16px) scale(.95)}}
+.phone button{background:#fff;color:#141017;font-weight:700;text-align:center;min-height:50px;border-radius:16px;animation:pop .4s}
+.phone.buzz{animation:bz .3s 2}@keyframes bz{25%{transform:translateX(-4px) rotate(-.6deg)}75%{transform:translateX(4px) rotate(.6deg)}}
+@media(max-width:860px){.pay{grid-template-columns:minmax(0,1fr)}.phone{width:min(320px,100%);margin:auto}}
+</style>
+<section class="band" id="payment-os" data-for="education"><div class="in">
+<div class="split"><h2>School Payment OS sends the bill to WhatsApp.</h2><div><p class="lead" style="margin-bottom:20px">Parents get fee bills on WhatsApp, SMS, app notification and email, then pay through Razorpay. The principal sees every payment. Try one here.</p><a class="btn" href="https://techforeasylife.in/school-payment-os" target="_blank" rel="noopener">Open the full demo</a></div></div>
+<div class="pay"><div class="desk"><div class="top"><h3>Fee desk</h3><span>Aarav Sharma, Class 6-B</span></div>
+<p class="amt">₹19,200</p><p id="ps" aria-live="polite">Term fee, ready to send to his parent.</p>
+<div class="track" id="tr"><div>Sent</div><div>Delivered on four channels</div><div>Paid, with receipt</div></div>
+<button class="btn" id="pb">Send the bill</button>
+<p style="font-size:14px;color:#68636e;margin-top:18px">Simplified walkthrough with a fictional family. No money moves.</p></div>
+<div class="phone" id="phone"><time id="clk">9:41</time><p>Parent’s phone</p><div class="ns" id="ns"></div><button id="pp" hidden>Pay ₹19,200</button></div></div>
+</div></section>
+
+<style>
+#kit{background:#000;padding-bottom:0}
+.kt{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px 56px;align-items:center;margin-top:20px}
+.kimg{position:relative;margin-bottom:24px}.kimg button{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center}.kimg button::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--lav);border:4px solid #000;box-shadow:0 0 0 2px var(--lav);transition:transform .2s}.kimg button[aria-pressed=true]::before{background:#fff;transform:scale(1.35)}
+.kinfo{min-height:190px;border-top:2px solid var(--lav);padding-top:22px}.kinfo h3{font-size:32px;margin-bottom:12px}.kinfo p{color:var(--soft)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 24px;margin:28px 0 0;font-size:15px}.facts dt{color:var(--soft)}.facts dd{margin:0;font-weight:600}
+@media(max-width:860px){.kt{grid-template-columns:minmax(0,1fr)}.kimg{margin-inline:-5vw}}
+</style>
+<section class="band" id="kit" data-for="education"><div class="in">
+<div class="split"><h2>A model rocket kit, made to understand.</h2><p class="lead">It pairs a physical model with SafeFlight, our guided digital learning pathway. Select a point to look inside.</p></div>
+<div class="kt"><div class="kimg" id="ki"><img src="img/kit.jpg" alt="TEL model rocket kit: open box with parts, closed box, model rocket and printed cards"></div>
+<div><div class="kinfo" id="kinfo" aria-live="polite"></div>
+<dl class="facts"><dt>Best suited to</dt><dd>Classes VIII to XII</dd><dt>Topic link</dt><dd>Class XI Physics</dd><dt>School’s role</dt><dd>Approval and adult supervision</dd><dt>School enquiries</dt><dd>Open for 2027</dd><dt>Individual sales</dt><dd>Coming soon</dd></dl></div></div>
+<p class="note" style="max-width:90ch;padding-block:24px 40px">Current kit photography. Final contents and programme scope are confirmed in each school’s proposal.</p>
+</div></section>
+
+<style>
+#formats .qs{margin-top:36px}#formats .qs [role=tab]{border-color:#403a50}#formats .qs [role=tab][aria-selected=true]{background:var(--lav2);color:var(--night)}
+.fp{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(24px,3.4vw,44px);min-height:100%}.fp h3{font-size:34px}.fp>p{color:var(--soft);margin:12px 0 28px}.fp dl{margin:0;display:grid;gap:18px}.fp dt{color:var(--lav);font-weight:600}.fp dd{margin:2px 0 0}
+.fly{position:relative;border-radius:22px;overflow:hidden;margin-top:56px;display:block;color:#fff;text-decoration:none;height:clamp(280px,38vw,470px);background:#000}.fly img{width:100%;height:100%;object-fit:cover;object-position:50% 100%;transition:transform .8s}.fly:hover img{transform:scale(1.03)}.fly::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08080be6,#08080b59 55%,transparent)}.fly div{position:absolute;z-index:2;left:clamp(20px,4vw,48px);bottom:clamp(20px,4vw,44px);right:20px;display:grid;gap:14px;justify-items:start}.fly h3{font-size:clamp(28px,4vw,46px)}.fly p{max-width:38ch}
+@media(max-width:900px){#formats .qs>div:last-child{order:0;padding:24px}}
+</style>
+<section class="band" id="formats" data-for="education"><div class="in">
+<div class="split"><h2>Five ways into your school.</h2><p class="lead">Each format fits lessons, labs and clubs you already run. No new subject needed.</p></div>
+<div class="qs"><div role="tablist" aria-label="School formats" id="ft"></div><div class="fp" role="tabpanel" id="fp" aria-live="polite"></div></div>
+<p class="note" style="margin-top:20px;max-width:95ch">This is enrichment linked to curriculum topics, not an NCERT endorsement or a separate qualification. SafeFlight supports preparation and does not approve launches. A school-appointed adult keeps practical control.</p>
+<a class="fly" href="https://youtu.be/c0egvCz12nI" target="_blank" rel="noopener"><img src="img/field.jpg" alt="TEL’s rocket igniting in an open field below a hill"><div><h3>Our first rocket has flown.</h3><p>Watch it leave the launch field.</p><span class="btn main">Watch on YouTube</span></div></a>
+</div></section>
+
+<style>
+#journey{background:#0d0c14}
+.jr{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(20px,6vw,90px);align-items:stretch;margin-top:30px}
+.tower{position:relative;min-height:470px;border-radius:22px;overflow:hidden;background:linear-gradient(#08080b,#231b45 62%,#5f4e9e)}.tower img{position:absolute;left:50%;height:190px;width:auto;transform:translateX(-50%);bottom:4%;transition:bottom 1s cubic-bezier(.22,1,.36,1)}
+.yr{font:500 clamp(84px,15vw,190px)/.85 "Space Grotesk",sans-serif;letter-spacing:-.07em;color:var(--acc2)}.jt{min-height:150px;margin-top:24px}.jt h3{font-size:30px;margin-bottom:10px}.jt p{color:var(--soft);font-size:17px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:18px 0 0}.ys{display:flex;justify-content:space-between}.ys button{min-height:44px;min-width:44px;font-weight:600;color:var(--soft)}.ys [aria-pressed=true]{color:#fff;text-decoration:underline;text-underline-offset:6px}
+@media(max-width:640px){.jr{grid-template-columns:84px minmax(0,1fr)}.tower{min-height:430px}.tower img{height:140px}}
+</style>
+<section class="band" id="journey"><div class="in">
+<h2>From a smart&#8209;home project to two ventures.</h2><p class="lead">TEL is student-led, founded by Harsh Das, with co-founder Devangi Das leading operations. Slide through the years.</p>
+<div class="jr"><div class="tower"><img id="rk" src="img/rocket.png" alt="TEL’s early Velocity-1 model rocket"></div><div><div class="yr" id="yr">2022</div><div class="jt" id="jt" aria-live="polite"></div>
+<input type="range" id="year" min="0" max="4" step="1" value="0" aria-label="Year"><div class="ys" id="ys"></div></div></div>
+</div></section>
+
+<style>
+#start{background:var(--acc2);transition:background .3s}
+.bf{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,72px);margin-top:40px;align-items:start}
+fieldset{border:0;margin:0 0 30px;padding:0}legend,label{font-weight:600;display:block;margin-bottom:10px;padding:0}
+#start .chips button{border-color:#14101766}#start .chips button[aria-pressed=true]{background:var(--night);color:#fff}
+#start input,#start textarea{width:100%;background:#ffffff8c;border:1.5px solid #14101780;border-radius:12px;padding:12px 14px;min-height:48px;font-size:16px;color:var(--night)}#start textarea{min-height:110px;resize:vertical}#start ::placeholder{color:#5b5265}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.card{background:var(--night);color:#fff;border-radius:22px;padding:30px;position:sticky;top:92px}.card pre{font:16px/1.6 Inter,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0 24px;color:#ddd6e8}.card .btn{width:100%;margin-top:10px}.card .note{margin-top:14px;color:#cfc6dd}
+footer{padding:40px max(5vw,16px);border-top:1px solid var(--line)}footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}footer a{color:var(--ink)}footer p{font-size:15px;line-height:2}
+@media(max-width:860px){.bf{grid-template-columns:minmax(0,1fr)}.card{position:static}}@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band light" id="start"><div class="in">
+<h2>What are you ready to build?</h2><p class="lead">Pick what you need. Your brief writes itself, ready to send.</p>
+<div class="bf"><div>
+<fieldset id="who"><legend>I want to talk to</legend><div class="chips" id="bw"><button data-w="temark" aria-pressed="true">TeMark, for my business</button><button data-w="education" aria-pressed="false">TEL Education, for my school</button></div></fieldset>
+<fieldset><legend>I need help with</legend><div class="chips" id="bn"></div></fieldset>
+<fieldset><legend>I would like to start</legend><div class="chips" id="bt"></div></fieldset>
+<div class="two"><div><label for="fn">Your name</label><input id="fn" autocomplete="name"></div><div><label for="fo" id="fol">Business</label><input id="fo" autocomplete="organization"></div></div>
+<label for="fg">What would a good result look like?</label><textarea id="fg" placeholder="More showroom visits, fewer unpaid fees, a science week students remember"></textarea>
+</div>
+<div class="card"><h3>Your brief</h3><pre id="bo"></pre>
+<a class="btn main" id="b1" target="_blank" rel="noopener"></a><a class="btn" id="b2"></a><button class="btn" id="bc">Copy the brief</button>
+<p class="note" id="bm" aria-live="polite"></p></div>
+</div></div></section>
+
+<footer><div class="in"><div style="width:110px;color:#fff"><svg viewBox="130 68 624 200" fill="currentColor" role="img" aria-label="TEL"><path d="M168 70H602V210H752L714 266H540V118H286V266H222V118H132Z"/><path d="M304 142H522L486 188H366V212H532L494 266H304Z"/></svg></div>
+<p data-for="temark"><b>TeMark</b><br>business.temark@gmail.com<br>WhatsApp +91 88221 92827<br><a href="https://www.instagram.com/temarkk_/" target="_blank" rel="noopener">@temarkk_</a></p>
+<p data-for="education"><b>TEL Education</b><br>techforeasylife.sales@gmail.com<br><a href="https://www.instagram.com/techforeasylife.in/" target="_blank" rel="noopener">@techforeasylife.in</a></p>
+<p><b>TEL, Tech for Easy Life</b><br>Guwahati, Assam<br><a href="https://techforeasylife.in" target="_blank" rel="noopener">techforeasylife.in</a></p></div></footer>
+
+<dialog id="fdg" aria-labelledby="fdh"><button class="x" data-x aria-label="Close"><svg width="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2"><path d="M3 3l12 12M15 3L3 15"/></svg></button><div class="fd"><div class="play" id="fpl"></div><div class="ft"><h3 id="fdh"></h3><p id="fdp"></p><p class="note" id="fdw"></p><div class="row"><a class="btn main" id="fda" target="_blank" rel="noopener">Play the film</a><button class="btn" id="fdn">Next film</button></div></div></div></dialog>
+<dialog id="pd" aria-label="Photograph"><button class="x" data-x aria-label="Close"><svg width="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2"><path d="M3 3l12 12M15 3L3 15"/></svg></button><img id="pdi" alt=""><div><span id="pdc"></span><span class="row"><button class="btn" id="pdp">Previous</button><button class="btn" id="pdn">Next</button></span></div></dialog>
+
+<script>
+{
+/* ---------- content: edit here ---------- */
+// To play a film inside the page, put the MP4 beside this file and set file:'videos/name.mp4'.
+const FILMS=[
+{t:'Montra Electric',s:'Ad film',img:'film-montra',id:'1OgwpxFwoyPfIm264Zm4VhqMRki7bwtYj',file:'',d:'A story-led vertical film that opens on an auto driver at the wheel.',w:'For SK Group, carrying Montra Electric branding.'},
+{t:'Royal Enfield',s:'Ad film',img:'film-re',id:'1eX7Tfs57VsO_2wWCeCE1_ePoO6_N1UT-',file:'',d:'A vertical film that opens with sunrise over a tea garden.',w:'Dealership work. Not a direct contract with the manufacturer.'},
+{t:'Inauguration event',s:'Event film',img:'film-inaug',id:'1tExYXOTnH1XBuVA54puKW9I81J-g-X8q',file:'',d:'Glimpses of the Montra Electric inauguration, from the stage to the lamp.',w:'For SK Group’s Montra Electric showroom.'},
+{t:'Himanshu Agarwal',s:'Interview',img:'film-interview',id:'1Uc7j9xpgbcINkJP3g42Jzrp28ZtR_585',file:'',d:'A sit-down interview, framed vertically.',w:'Interview content for social media.'}];
+const PHOTOS=[['p-dance','The cultural welcome','event','big'],['p-talk','The conversations','people','tall'],['p-lamp','The opening ceremony','event',''],['p-speak','On stage','event',''],['p-aud','The audience','people','wide'],['p-address','Sharing the story','people','wide']];
+const CLIENTS=[
+['SK Group','Business group','Overall marketing strategy and coordination, including campaign planning, social media, content, branded creatives and performance tracking.',['Marketing strategy','Campaign planning','Social media management','Content and design','Performance reporting']],
+['GS Motors','Automotive','Social media management and creative content that introduce the business, its offerings and its customer experience.',['Social media management','Reels and content','Graphic design']],
+['GS Riders','Automotive','Social media management, business-led storytelling and visual content for its online presence.',['Social media management','Reels and content','Branded creatives']],
+['OSOM Motors','Automotive','Content planning and social media management, with creatives built around the business and its audience.',['Social media management','Content planning','Graphic design']],
+['Dental Care, GS Road','Healthcare','Social media content and graphic design that introduce the practice and explain its services clearly.',['Social media content','Graphic design','Digital communication']]];
+const SERVICES=[['Go-to-market strategy','Who you are launching for, what you say, and how it rolls out across channels.'],['Influencer marketing','Creators who fit your audience, with clear briefs, coordination and reporting.'],['Offline campaigns','Local events, on-ground activations and print promotions.'],['Social media management','Content calendars, publishing and performance reviews.'],['Reels and content production','Short-form video, photography and editing shaped around the business.'],['Graphic design and campaigns','Branded creatives, launch communication and seasonal posts.'],['Websites and SEO','Clear websites, keyword research, on-page and local search.'],['Performance reporting','What the campaigns did, and what that means for the next plan.']];
+const ASK=[['How is the school doing right now?','Attendance, staff presence, cover, approvals, syllabus pace and fees on one dashboard.','os-dash','School OS principal dashboard'],['Who covers for an absent teacher?','Ranked suggestions: same subject first, then who knows the class, then who has covered least this week.','os-subs','School OS substitutions screen'],['What is Class 6-A studying on Wednesday?','Timetables by class, teacher or room, with clashes checked as you edit.','os-time','School OS timetable for Class 6-A'],['Which students need support?','Results by subject, class and student, with early warning.','os-perf','School OS student performance screen']];
+const ROLES=[['Principal','Whole-school overview, approvals, consolidated reports and emergency notices.'],['Vice principal','Staff presence, substitutions, discipline and leave.'],['Academic coordinator','Syllabus pace, lesson plans, exams, invigilation and results.'],['Teacher','Attendance, homework, exercise books and marks in a few taps.'],['Administrative staff','Office, inventory, bookings, maintenance, parents and email.'],['Student leader','Class timetable, notices, events, duties and notebook hand-offs.']];
+const KIT=[[45.5,83.5,'Model rocket','Something to see and discuss. Its main components start conversations about systems and design.'],[26,49,'Body tube','The main structure of the rocket, ready for students to identify and explain.'],[16,57.5,'Fins','A starting point for talking about stability, shape and design choices.'],[31.5,59.5,'First aid kit','Responsibility belongs in the lesson, so safety items sit in the box.'],[42.6,57,'Gloves','Protective accessories support a teacher-led preparation pathway.'],[62,70,'Printed cards','A welcome note and an overview of what the kit includes.'],[67.6,31,'Presentation box','Your journey beyond the skies begins here. One box holds the whole experience.']];
+const FORMATS=[['Curriculum connections','Put physics in context.','A physics lesson or short sequence, especially around Classes X and XI.','Predict forces or motion, then connect what they observe to the concept.','A concept explanation, observation sheet or class discussion.'],['ATL and innovation lab','Build a systems mindset.','An ATL, innovation room or supervised project group.','Identify parts, discuss materials and constraints, and propose an improvement.','A design journal, labelled system diagram or group presentation.'],['STEM and science club','Give curiosity a regular home.','A science or STEM club with a teacher lead.','Split research, observation and documentation roles, then present what they learned.','A club showcase, reflective article or peer explanation.'],['Project week and showcase','Make the learning visible.','A project week, science programme or supervised showcase.','Plan the question, keep records and explain the process to the school.','A student presentation or display.'],['Teacher-led demonstration','Let observation lead the lesson.','A school that prefers a demonstration format.','Predict an outcome, discuss responsible decisions and reflect on what happened.','An observation record, guided worksheet or discussion.']];
+const YEARS=[['2022','A first idea','A smart-home project begins the journey, with a simple ambition: make useful technology easier to experience.',4],['2023','Try, learn, fly','Early rocket prototypes bring a setback and then a breakthrough. The first attempt fails. The second flies.',22],['2024','A fresh team','TEL reaches Delhi, receives seed support and rebuilds with a new student team.',36],['2025','From prototype to product','The TEL Rocket Kit becomes the flagship learning product.',48],['2026','Two ventures, one TEL','TEL Education prepares its school learning module and SafeFlight, while TeMark grows its work with businesses.',57]];
+const HERO={both:['Ideas.','Made real.','TEL is one company with two ventures. TeMark builds marketing for businesses. TEL Education builds software and hands-on STEM for schools.','#films'],temark:['Know the business.','Make its mark.','TeMark is TEL’s marketing venture. Strategy, film, social media, events and design for businesses, from Guwahati.','#films'],education:['Built to learn.','Ready to inspire.','TEL Education makes school software and hands-on STEM: School OS, School Payment OS and the TEL model rocket kit.','#school-os']};
+const NEED={temark:SERVICES.map(s=>s[0]),education:['School OS','School Payment OS','Model rocket kit',...FORMATS.map(f=>f[0])]};
+const WHEN={temark:['This month','In the next three months','Just exploring'],education:['This term','The 2027 session','Just exploring']};
+
+/* ---------- helpers ---------- */
+const $=i=>document.getElementById(i),on=(e,t,f)=>e.addEventListener(t,f);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const press=(box,fn)=>box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',fn(b)));
+function tabs(list,n,html,show){
+  list.innerHTML=Array.from({length:n},(_,i)=>`<button role="tab" id="${list.id}${i}">${html(i)}</button>`).join('');
+  const bs=[...list.children];
+  const pick=i=>{bs.forEach((b,j)=>{b.setAttribute('aria-selected',i===j);b.tabIndex=i===j?0:-1});show(i)};
+  bs.forEach((b,i)=>{on(b,'click',()=>pick(i));on(b,'keydown',e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();const k=(i+d+n)%n;pick(k);bs[k].focus()}})});
+  pick(0);
+}
+
+/* ---------- stars and orbit ---------- */
+const sc=$('stars');
+const drawStars=()=>{const w=sc.clientWidth,h=sc.clientHeight,r=Math.min(devicePixelRatio||1,2);sc.width=w*r;sc.height=h*r;const c=sc.getContext('2d');c.scale(r,r);let s=7;const R=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<w*h/6500;i++){c.globalAlpha=.2+R()*.7;c.fillStyle=R()>.8?'#d7ccff':'#fff';c.beginPath();c.arc(R()*w,R()*h,.4+R()*1.1,0,7);c.fill()}};
+new ResizeObserver(drawStars).observe(sc);
+const sky=$('sky'),sats=[[$('satE'),-.62],[$('satT'),Math.PI-.62]];let turn=0,drag=null,moved=false;
+const place=t=>{const w=sky.clientWidth,h=sky.clientHeight,k=-20*Math.PI/180,a0=turn+(calm?0:Math.sin(t/2600)*.13);
+  for(const [el,o] of sats){const a=a0+o,x=.40*w*Math.cos(a),y=.2*w*Math.sin(a);const px=w/2+x*Math.cos(k)-y*Math.sin(k),py=.53*h+x*Math.sin(k)+y*Math.cos(k),z=Math.sin(a);
+    const hw=el.offsetWidth/2,cx=Math.max(hw,Math.min(w-hw,px));el.style.transform=`translate(${cx-hw}px,${py-el.offsetHeight/2}px) scale(${(.96+z*.08).toFixed(3)})`}};
+const loop=t=>{if(drag===null&&Math.abs(turn)>.001)turn*=.96;if(scrollY<innerHeight)place(t);requestAnimationFrame(loop)};
+requestAnimationFrame(loop);
+on(sky,'pointerdown',e=>{drag=e.clientX;moved=false});
+on(window,'pointermove',e=>{if(drag===null)return;const d=e.clientX-drag;if(Math.abs(d)>4||moved){moved=true;turn-=d/190;drag=e.clientX}});
+for(const x of['pointerup','pointercancel'])on(window,x,()=>{if(drag!==null){turn=Math.atan2(Math.sin(turn),Math.cos(turn));drag=null}});
+sats.forEach(([el])=>on(el,'click',()=>{if(!moved)setLens(el.dataset.go,true,true)}));
+
+/* ---------- lens ---------- */
+let lens='both';
+function setLens(l,push,jump){lens=l;document.body.dataset.lens=l;press(document.querySelector('.lens'),b=>b.dataset.l===l);
+  const h=HERO[l];$('h1').replaceChildren(h[0]+' ',Object.assign(document.createElement('span'),{textContent:h[1]}));$('hlead').textContent=h[2];$('hcta').href=h[3];
+  $('who').hidden=l!=='both';if(l!=='both')setWho(l);
+  if(push)history.replaceState(null,'',l==='both'?'#both':'#'+l);
+  if(jump)document.querySelector(h[3]).scrollIntoView();}
+document.querySelectorAll('.lens button').forEach(b=>on(b,'click',()=>{setLens(b.dataset.l,true);scrollTo({top:0})}));
+const route=()=>{const h=location.hash.slice(1);if(HERO[h])setLens(h);else{const s=h&&$(h);if(s&&s.dataset.for&&lens!=='both'&&s.dataset.for!==lens){setLens('both');s.scrollIntoView()}}};
+
+/* ---------- films ---------- */
+$('reel').innerHTML=FILMS.map((f,i)=>`<button class="film" data-i="${i}" aria-label="Open ${f.t}, ${f.s}"><img src="img/${f.img}.jpg" alt=""><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#ead6c2"/><path d="M19 15.5v17l14-8.5z" fill="#141017"/></svg><div><h3>${f.t}</h3><span>${f.s}</span></div></button>`).join('');
+let fi=0;
+const openFilm=i=>{fi=(i+FILMS.length)%FILMS.length;const f=FILMS[fi],url=`https://drive.google.com/file/d/${f.id}/`;
+  $('fdh').textContent=f.t;$('fdp').textContent=f.d;$('fdw').textContent=f.w;$('fda').href=url+'view';$('fda').hidden=!!f.file;
+  $('fpl').innerHTML=f.file?`<video src="${f.file}" poster="img/${f.img}.jpg" controls playsinline></video>`:`<a href="${url}view" target="_blank" rel="noopener" aria-label="Play ${f.t}"><img src="img/${f.img}.jpg" alt=""><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#ead6c2"/><path d="M19 15.5v17l14-8.5z" fill="#141017"/></svg></a>`;
+  // On your own website the Drive player loads here. Where frames are blocked, the still and the Play link remain.
+  if(!f.file&&/(^|\.)techforeasylife\.in$/.test(location.hostname)){$('fpl').insertAdjacentHTML('beforeend',`<iframe src="${url}preview" allow="autoplay; fullscreen" allowfullscreen title="${f.t}"></iframe>`)}
+  if(!$('fdg').open)$('fdg').showModal()};
+$('reel').querySelectorAll('button').forEach(b=>on(b,'click',()=>openFilm(+b.dataset.i)));on($('fdn'),'click',()=>openFilm(fi+1));
+on($('fdg'),'close',()=>$('fpl').replaceChildren());
+
+/* ---------- photos ---------- */
+$('ph').innerHTML=PHOTOS.map((p,i)=>`<button class="${p[3]}" data-i="${i}"><img src="img/${p[0]}.jpg" alt=""><span>${p[1]}</span></button>`).join('');
+let pi=0,set=PHOTOS.map((_,i)=>i);
+const openPh=i=>{pi=i;const p=PHOTOS[i];$('pdi').src=`img/${p[0]}.jpg`;$('pdi').alt=p[1]+' at the Montra Electric Betkuchi inauguration';$('pdc').textContent=p[1];if(!$('pd').open)$('pd').showModal()};
+const step=d=>openPh(set[(set.indexOf(pi)+d+set.length)%set.length]);
+$('ph').querySelectorAll('button').forEach(b=>on(b,'click',()=>openPh(+b.dataset.i)));
+on($('pdn'),'click',()=>step(1));on($('pdp'),'click',()=>step(-1));on($('pd'),'keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+$('pf').querySelectorAll('button').forEach(b=>on(b,'click',()=>{const f=b.dataset.f;press($('pf'),x=>x===b);set=PHOTOS.map((_,i)=>i).filter(i=>f==='all'||PHOTOS[i][2]===f);$('ph').querySelectorAll('button').forEach((x,i)=>x.hidden=!set.includes(i))}));
+document.querySelectorAll('[data-x]').forEach(b=>on(b,'click',()=>b.closest('dialog').close()));
+document.querySelectorAll('dialog').forEach(d=>on(d,'click',e=>{if(e.target===d)d.close()}));
+
+/* ---------- clients, services, school ---------- */
+tabs($('ct'),CLIENTS.length,i=>`${CLIENTS[i][0]} <small>${CLIENTS[i][1]}</small>`,i=>{const c=CLIENTS[i];$('cp').innerHTML=`<h3>${c[0]}</h3><p>${c[2]}</p><ul>${c[3].map(x=>`<li>${x}</li>`).join('')}</ul>`});
+$('sv').innerHTML=SERVICES.map(s=>`<button aria-pressed="false" data-s="${s[0]}"><h3>${s[0]}</h3><i aria-hidden="true"><svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 2v14M2 9h14"/></svg></i><p>${s[1]}</p></button>`).join('');
+tabs($('qt'),ASK.length,i=>`${ASK[i][0]}<p>${ASK[i][1]}</p>`,i=>{$('qi').src=`img/${ASK[i][2]}.jpg`;$('qi').alt=ASK[i][3]});
+$('roles').innerHTML=ROLES.map(r=>`<div><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('');
+tabs($('ft'),FORMATS.length,i=>FORMATS[i][0],i=>{const f=FORMATS[i];$('fp').innerHTML=`<h3>${f[1]}</h3><p>${f[0]}</p><dl><div><dt>Where it fits</dt><dd>${f[2]}</dd></div><div><dt>What students do</dt><dd>${f[3]}</dd></div><div><dt>What they take away</dt><dd>${f[4]}</dd></div></dl>`});
+$('ki').insertAdjacentHTML('beforeend',KIT.map((k,i)=>`<button style="left:${k[0]}%;top:${k[1]}%" aria-label="${k[2]}" data-i="${i}"></button>`).join(''));
+const kit=i=>{press($('ki'),b=>+b.dataset.i===i);$('kinfo').innerHTML=`<h3>${KIT[i][2]}</h3><p>${KIT[i][3]}</p>`};
+$('ki').querySelectorAll('button').forEach(b=>on(b,'click',()=>kit(+b.dataset.i)));kit(0);
+
+/* ---------- payment walkthrough ---------- */
+let ptm=[];const note=(a,b,c)=>$('ns').insertAdjacentHTML('afterbegin',`<div class="n"><small>${a}</small><b>${b}</b>${c}</div>`);
+const track=n=>[...$('tr').children].forEach((d,i)=>d.classList.toggle('on',i<n));
+const buzz=()=>{$('phone').classList.remove('buzz');void $('phone').offsetWidth;$('phone').classList.add('buzz')};
+const later=(f,ms)=>ptm.push(setTimeout(f,calm?0:ms));
+on($('pb'),'click',()=>{if($('pb').dataset.again){delete $('pb').dataset.again;$('ns').replaceChildren();track(0);$('ps').textContent='Term fee, ready to send to his parent.';$('pb').textContent='Send the bill';return}
+  $('pb').disabled=true;$('pb').textContent='Sending';track(1);$('ps').textContent='Sending to the parent’s phone.';
+  [['Email','Fee bill for Aarav','Your fee bill is attached.'],['School app','Term fee is ready','₹19,200 for Aarav, Class 6-B'],['SMS','Greenfield Valley School','Rs 19,200 due for Aarav.'],['WhatsApp','Fee bill for Aarav','Amount ₹19,200. Tap to pay.']].forEach((m,i)=>later(()=>{note(...m);buzz()},500+i*650));
+  later(()=>{track(2);$('ps').textContent='Delivered. Now pay it on the parent’s phone.';$('pb').textContent='Waiting for payment';$('pp').hidden=false},3200)});
+on($('pp'),'click',()=>{$('pp').hidden=true;$('ns').replaceChildren();note('WhatsApp','Payment received','Thank you. ₹19,200 received for Aarav. Receipt attached.');buzz();track(3);$('ps').textContent='Paid. The receipt is out and the dashboard is up to date.';$('pb').disabled=false;$('pb').textContent='Start again';$('pb').dataset.again=1});
+
+/* ---------- journey ---------- */
+$('ys').innerHTML=YEARS.map((y,i)=>`<button data-i="${i}">${y[0]}</button>`).join('');
+const year=i=>{const y=YEARS[i];$('year').value=i;$('yr').textContent=y[0];$('jt').innerHTML=`<h3>${y[1]}</h3><p>${y[2]}</p>`;$('rk').style.bottom=y[3]+'%';press($('ys'),b=>+b.dataset.i===i);$('year').setAttribute('aria-valuetext',y[0])};
+on($('year'),'input',e=>year(+e.target.value));$('ys').querySelectorAll('button').forEach(b=>on(b,'click',()=>year(+b.dataset.i)));year(0);
+
+/* ---------- brief ---------- */
+let st={who:'temark',need:{temark:[],education:[]},when:{temark:'',education:''},fn:'',fo:'',fg:''};
+const chips=(box,list,sel,fn)=>{box.innerHTML=list.map(x=>`<button aria-pressed="${sel(x)}">${x}</button>`).join('');[...box.children].forEach((b,i)=>on(b,'click',()=>{fn(list[i]);press(box,c=>sel(c.textContent))}))};
+const toggle=(w,x)=>{const a=st.need[w];a.includes(x)?a.splice(a.indexOf(x),1):a.push(x)};
+function setWho(w){st.who=w;press($('bw'),b=>b.dataset.w===w);$('fol').textContent=w==='temark'?'Business':'School';
+  chips($('bn'),NEED[w],x=>st.need[w].includes(x),x=>{toggle(w,x);brief()});
+  chips($('bt'),WHEN[w],x=>st.when[w]===x,x=>{st.when[w]=st.when[w]===x?'':x;brief()});brief()}
+function brief(){const w=st.who,T=w==='temark',n=st.need[w];
+  const txt=[`Hello ${T?'TeMark':'TEL Education'},`,'',(st.fn.trim()?`I am ${st.fn.trim()}${st.fo.trim()?` from ${st.fo.trim()}`:''}. `:st.fo.trim()?`I am writing from ${st.fo.trim()}. `:'')+(n.length?`I would like help with ${n.length>1?n.slice(0,-1).join(', ')+' and '+n.at(-1):n[0]}.`:`I would like to talk about ${T?'marketing my business':'working with my school'}.`),...(st.when[w]?[`Timing: ${st.when[w].toLowerCase()}.`]:[]),...(st.fg.trim()?[`A good result: ${st.fg.trim()}`]:[])].join('\n');
+  $('bo').textContent=txt;const mail=T?'business.temark@gmail.com':'techforeasylife.sales@gmail.com',e=encodeURIComponent(txt);
+  const m=`mailto:${mail}?subject=${encodeURIComponent(T?'Project enquiry for TeMark':'School enquiry for TEL Education')}&body=${e}`;
+  if(T){$('b1').href='https://wa.me/918822192827?text='+e;$('b1').textContent='Send on WhatsApp'}else{$('b1').href='https://techforeasylife.in/contact.html#enquiry-schools';$('b1').textContent='Open the school enquiry form'}
+  $('b2').href=m;$('b2').textContent='Email it';$('bm').textContent='Or write to '+mail;
+  press($('sv'),b=>st.need.temark.includes(b.dataset.s));return txt}
+$('sv').querySelectorAll('button').forEach(b=>on(b,'click',()=>{toggle('temark',b.dataset.s);setWho('temark')}));
+$('bw').querySelectorAll('button').forEach(b=>on(b,'click',()=>setWho(b.dataset.w)));
+for(const k of['fn','fo','fg'])on($(k),'input',e=>{st[k]=e.target.value;brief()});
+on($('bc'),'click',async()=>{try{await navigator.clipboard.writeText(brief());$('bc').textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents($('bo'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('bc').textContent='Selected, now copy it'}setTimeout(()=>$('bc').textContent='Copy the brief',2200)});
+setWho('temark');
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,lens}));
+const boot=d=>{if(d?.st){st=d.st;for(const k of['fn','fo','fg'])$(k).value=st[k];setWho(st.who);if(d.lens)setLens(d.lens)}route()};
+hot?.ready?hot.ready(boot):boot(hot?.data);on(window,'hashchange',route);
+}
+</script>
+</body>
+</html>
